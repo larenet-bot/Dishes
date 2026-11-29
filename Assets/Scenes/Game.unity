@@ -21962,12 +21962,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Reel
   symbolSprites:
-  - {fileID: -187032287160791366, guid: 2aa320f6cec1b9f48b9ad34a83867db5, type: 3}
-  - {fileID: 8394152611511241524, guid: 62a2d7f1055e03740a7b2d9fd787c559, type: 3}
-  - {fileID: -8539572593562353071, guid: f6b7c5a047d7f6d408df411f01e73a6a, type: 3}
-  - {fileID: -972021759591255991, guid: 1c2216f211046834687085203bc46035, type: 3}
-  - {fileID: 4126420550926038133, guid: 4c99870bf0352b144b601c88e8893db3, type: 3}
-  - {fileID: 6829703572050286450, guid: 54ce419fb67d2ad4399a6ccb046964ba, type: 3}
+  - {fileID: 2373183141213679312, guid: c935b66786caeda4a8ac46a716414ff2, type: 3}
+  - {fileID: 3654487873868513980, guid: f2329d92dfb7b504399954a3714572d7, type: 3}
+  - {fileID: 7616559329316376058, guid: 9b3037c7cce36094790f300afacb2da5, type: 3}
+  - {fileID: 7691510781860355732, guid: b4bf088413f5c594283d08c3e4791af6, type: 3}
+  - {fileID: -94112217158901633, guid: 38fc368c823380143947f3156b69deda, type: 3}
+  - {fileID: 7588468100175441379, guid: 3c2c1f0fa19027f4a9cc8ae50c310577, type: 3}
   reelImage: {fileID: 729339420}
 --- !u!114 &729339420
 MonoBehaviour:
@@ -34241,12 +34241,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Reel
   symbolSprites:
-  - {fileID: -187032287160791366, guid: 2aa320f6cec1b9f48b9ad34a83867db5, type: 3}
-  - {fileID: -187032287160791366, guid: 2aa320f6cec1b9f48b9ad34a83867db5, type: 3}
-  - {fileID: 3613583612938040932, guid: f239c3a773e8f734aa37ce473aa7ca4c, type: 3}
-  - {fileID: 4126420550926038133, guid: 4c99870bf0352b144b601c88e8893db3, type: 3}
-  - {fileID: -972021759591255991, guid: 1c2216f211046834687085203bc46035, type: 3}
-  - {fileID: 6829703572050286450, guid: 54ce419fb67d2ad4399a6ccb046964ba, type: 3}
+  - {fileID: 2373183141213679312, guid: c935b66786caeda4a8ac46a716414ff2, type: 3}
+  - {fileID: 3654487873868513980, guid: f2329d92dfb7b504399954a3714572d7, type: 3}
+  - {fileID: 7616559329316376058, guid: 9b3037c7cce36094790f300afacb2da5, type: 3}
+  - {fileID: 7691510781860355732, guid: b4bf088413f5c594283d08c3e4791af6, type: 3}
+  - {fileID: -94112217158901633, guid: 38fc368c823380143947f3156b69deda, type: 3}
+  - {fileID: 7588468100175441379, guid: 3c2c1f0fa19027f4a9cc8ae50c310577, type: 3}
   reelImage: {fileID: 1194767178}
 --- !u!114 &1194767178
 MonoBehaviour:
@@ -40167,6 +40167,7 @@ MonoBehaviour:
   sinkManager: {fileID: 1433253104}
   techniqueNodeId: wb_technique
   dishesPerSoak: 100
+  slotCanvas: {fileID: 2049755938}
 --- !u!1 &1433545645
 GameObject:
   m_ObjectHideFlags: 0
@@ -55132,12 +55133,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Reel
   symbolSprites:
-  - {fileID: -187032287160791366, guid: 2aa320f6cec1b9f48b9ad34a83867db5, type: 3}
-  - {fileID: 8394152611511241524, guid: 62a2d7f1055e03740a7b2d9fd787c559, type: 3}
-  - {fileID: 3613583612938040932, guid: f239c3a773e8f734aa37ce473aa7ca4c, type: 3}
-  - {fileID: -8539572593562353071, guid: f6b7c5a047d7f6d408df411f01e73a6a, type: 3}
-  - {fileID: -972021759591255991, guid: 1c2216f211046834687085203bc46035, type: 3}
-  - {fileID: 6829703572050286450, guid: 54ce419fb67d2ad4399a6ccb046964ba, type: 3}
+  - {fileID: 2373183141213679312, guid: c935b66786caeda4a8ac46a716414ff2, type: 3}
+  - {fileID: 3654487873868513980, guid: f2329d92dfb7b504399954a3714572d7, type: 3}
+  - {fileID: 7616559329316376058, guid: 9b3037c7cce36094790f300afacb2da5, type: 3}
+  - {fileID: 7691510781860355732, guid: b4bf088413f5c594283d08c3e4791af6, type: 3}
+  - {fileID: -94112217158901633, guid: 38fc368c823380143947f3156b69deda, type: 3}
+  - {fileID: 7588468100175441379, guid: 3c2c1f0fa19027f4a9cc8ae50c310577, type: 3}
   reelImage: {fileID: 1973758886}
 --- !u!114 &1973758886
 MonoBehaviour:

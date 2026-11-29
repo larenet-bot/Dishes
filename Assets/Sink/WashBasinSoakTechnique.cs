@@ -19,6 +19,9 @@ public class WashBasinSoakTechnique : MonoBehaviour
     [Header("Tuning")]
     public long dishesPerSoak = 100;
 
+    [Header("UI")]
+    public GameObject slotCanvas;
+
     private long progress;
     private bool ready;
     private bool readyPopupShown;
@@ -71,6 +74,9 @@ public class WashBasinSoakTechnique : MonoBehaviour
         progress = 0;
         ready = false;
         readyPopupShown = false;
+
+        if (slotCanvas != null)
+            slotCanvas.SetActive(false);
 
         if (readyPopupCanvas != null)
             readyPopupCanvas.SetActive(false);
@@ -131,6 +137,9 @@ public class WashBasinSoakTechnique : MonoBehaviour
             ready = true;
             readyPopupShown = false;
         }
+
+        if (slotCanvas != null)
+            slotCanvas.SetActive(ready);
     }
 
     private void CreateReadyPopup()
