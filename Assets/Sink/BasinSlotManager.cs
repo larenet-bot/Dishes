@@ -12,6 +12,8 @@ public class SlotGameManager : MonoBehaviour
     public Button SpinButton;
     public Button AddButton; //increase bet amount
     public Button SubtractButton;// reduce bet amount
+    public Button CloseButton;
+    public GameObject SlotCanvas;
     public TextMeshProUGUI BalanceText;
     public TextMeshProUGUI BetText;
     public TextMeshProUGUI StatusText;
@@ -26,6 +28,15 @@ public class SlotGameManager : MonoBehaviour
         SpinButton.onClick.AddListener(StartSpin);
         AddButton.onClick.AddListener(IncreaseBet);
         SubtractButton.onClick.AddListener(DecreaseBet);
+        if (CloseButton != null)
+        {
+            CloseButton.onClick.AddListener(CloseSlotCanvas);
+        }
+    }
+
+    public void CloseSlotCanvas()
+    {
+        (SlotCanvas != null ? SlotCanvas : gameObject).SetActive(false);
     }
 
     void UpdateUI()
