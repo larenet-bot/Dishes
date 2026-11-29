@@ -25,6 +25,7 @@ public class RhythmMiniGameToggle : MonoBehaviour
     private bool isActive = false;
     private bool waitingForStart = false;
     private bool isUnlocked = false;
+    private int lastToggleFrame = -1;
 
     // Cached Button + click action to ensure the button reliably invokes ToggleMiniGame.
     private Button cachedButton;
@@ -167,6 +168,11 @@ public class RhythmMiniGameToggle : MonoBehaviour
 
     public void ToggleMiniGame()
     {
+        if (lastToggleFrame == Time.frameCount)
+            return;
+
+        lastToggleFrame = Time.frameCount;
+
         long dishes = ScoreManager.Instance != null
             ? ScoreManager.Instance.GetTotalDishes()
             : 0L;
@@ -218,6 +224,18 @@ public class RhythmMiniGameToggle : MonoBehaviour
         }
 
         rhythmMiniGame.SetActive(true);
+        // Reset the Space-bar start controller for the next run.
+        Rythmstart rhythmStart =
+            rhythmMiniGame.GetComponentInChildren<Rythmstart>(true);
+
+        if (rhythmStart != null)
+        {
+            rhythmStart.ResetStartState();
+        }
+        else
+        {
+            Debug.LogWarning("[RhythmMiniGameToggle] Rythmstart not found!");
+        }
         Debug.Log($"[UI DEBUG] Minigame object: {rhythmMiniGame.name}");
         Debug.Log($"[UI DEBUG] Minigame activeSelf: {rhythmMiniGame.activeSelf}");
         Debug.Log($"[UI DEBUG] Minigame activeInHierarchy: {rhythmMiniGame.activeInHierarchy}");
