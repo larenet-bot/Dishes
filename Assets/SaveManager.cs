@@ -269,6 +269,8 @@ public class SaveManager : MonoBehaviour
         }
 
         bool hasLegacyProgress =
+            loadedData.sinkButtonDiscoveryState > 0 ||
+            loadedData.currentSinkType != 0 ||
             loadedData.totalDishes > 0 ||
             loadedData.totalProfit > 0f ||
             loadedData.currentLoanIndex > 0 ||
@@ -314,6 +316,7 @@ public class SaveManager : MonoBehaviour
             employeeProfitMultiplier = loadedData.employeeProfitMultiplier > 0f ? loadedData.employeeProfitMultiplier : 1f,
             currentSinkType = loadedData.currentSinkType,
             purchasedSinkNodeIds = loadedData.purchasedSinkNodeIds ?? new List<string>(),
+            sinkButtonDiscoveryState = loadedData.sinkButtonDiscoveryState,
             currentLoanIndex = loadedData.currentLoanIndex,
             cachedMoneyPerSecond = System.Math.Max(0f, loadedData.cachedMoneyPerSecond),
             cachedDishesPerSecond = System.Math.Max(0f, loadedData.cachedDishesPerSecond),
@@ -484,6 +487,16 @@ public class SaveManager : MonoBehaviour
             kitchen.purchasedSinkNodeIds = new List<string>();
         }
 
+        // Saves written before dishwasher persistence may not contain this field.
+        if (kitchen.dishwasherLoad == null)
+        {
+            kitchen.dishwasherLoad = new DishwasherSaveState();
+        }
+        if (kitchen.dishwasherLoad.dishes == null)
+        {
+            kitchen.dishwasherLoad.dishes = new List<DishwasherSavedDish>();
+        }
+
         if (kitchen.achievedAchievementIds == null)
         {
             kitchen.achievedAchievementIds = new List<string>();
@@ -574,12 +587,32 @@ public class SaveManager : MonoBehaviour
         if (sinks != null)
         {
             List<string> purchasedSinkNodes = kitchen.purchasedSinkNodeIds ?? new List<string>();
-            sinks.LoadFromSave((SinkManager.SinkType)kitchen.currentSinkType, purchasedSinkNodes);
+            sinks.LoadFromSave((SinkManager.SinkType)kitchen.currentSinkType, purchasedSinkNodes, kitchen.sinkButtonDiscoveryState);
         }
 
         if (dishPile != null)
         {
             dishPile.ApplySaveState(kitchen.hasCleanPileProgress, kitchen.cleanPileHighestDishIndex);
+        }
+
+        // Restore dishwasher only AFTER SinkManager.LoadFromSave has selected the branch
+        // and restored purchased rack / technique nodes. The menu reconstructs its
+        // RectTransforms lazily when opened; the cycle resumes with its remaining time.
+        DishwasherLoadMenu dishwasherMenu = FindFirstObjectByType<DishwasherLoadMenu>();
+        DishwasherCycleController dishwasherCycle = FindFirstObjectByType<DishwasherCycleController>();
+        if (dishwasherMenu != null || dishwasherCycle != null)
+        {
+            DishwasherSaveState savedDishwasher = kitchen.dishwasherLoad ?? new DishwasherSaveState();
+            if (dishwasherMenu != null)
+            {
+                dishwasherMenu.ApplySaveState(savedDishwasher);
+            }
+            if (dishwasherCycle != null)
+            {
+                DishSpawner savedDishPool = score.dishSpawner != null
+                    ? score.dishSpawner : FindFirstObjectByType<DishSpawner>();
+                dishwasherCycle.ApplySaveState(savedDishwasher, savedDishPool);
+            }
         }
 
         if (AchievementManager.Instance != null)
@@ -922,6 +955,22 @@ public class SaveManager : MonoBehaviour
         {
             kitchen.currentSinkType = (int)sinks.CurrentSinkType;
             kitchen.purchasedSinkNodeIds = sinks.GetPurchasedNodeIds();
+            kitchen.sinkButtonDiscoveryState = sinks.SinkButtonDiscoveryState;
+        }
+
+        // Store the exact pile (asset IDs, locations, rotations, rack indices) and
+        // the running cycle in this kitchen's own save bucket. Do not clear a
+        // kitchen's saved dishwasher state in scenes without a loading menu.
+        DishwasherLoadMenu dishwasherMenu = FindFirstObjectByType<DishwasherLoadMenu>();
+        if (dishwasherMenu != null)
+        {
+            DishwasherSaveState snapshot = dishwasherMenu.GetSaveState() ?? new DishwasherSaveState();
+            DishwasherCycleController dishwasherCycle = FindFirstObjectByType<DishwasherCycleController>();
+            if (dishwasherCycle != null)
+            {
+                dishwasherCycle.WriteSaveState(snapshot);
+            }
+            kitchen.dishwasherLoad = snapshot;
         }
 
         // Persist achievements from runtime manager into save data
@@ -1040,6 +1089,7 @@ public class SaveManager : MonoBehaviour
         loadedData.employeeProfitMultiplier = kitchen.employeeProfitMultiplier;
         loadedData.currentSinkType = kitchen.currentSinkType;
         loadedData.purchasedSinkNodeIds = kitchen.purchasedSinkNodeIds;
+        loadedData.sinkButtonDiscoveryState = kitchen.sinkButtonDiscoveryState;
         loadedData.currentLoanIndex = kitchen.currentLoanIndex;
         loadedData.cachedMoneyPerSecond = kitchen.cachedMoneyPerSecond;
         loadedData.cachedDishesPerSecond = kitchen.cachedDishesPerSecond;
