@@ -23289,9 +23289,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1541346649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 405.3044, y: -50}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &729339419
@@ -37252,9 +37252,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1541346649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 80, y: -50}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1194767177
@@ -43628,6 +43628,7 @@ MonoBehaviour:
   - id: pw_unlock
     branch: 1
     tier: 1
+    pathIndex: 0
     displayName: The Power Wash
     description: Unlock the power washer sink. Hold left click to wash. While held,
       stages auto-complete at 2 stages per second.
@@ -43640,6 +43641,7 @@ MonoBehaviour:
   - id: pw_rate1
     branch: 1
     tier: 2
+    pathIndex: 0
     displayName: Pressure Nozzle
     description: Increase stage completion rate by 15% while holding click.
     loreDescription: 
@@ -43652,6 +43654,7 @@ MonoBehaviour:
   - id: pw_momentum1
     branch: 1
     tier: 2
+    pathIndex: 0
     displayName: Reinforced Hose
     description: Holding click for more than 3 seconds builds momentum, +5% per second,
       up to +25%.
@@ -43665,6 +43668,7 @@ MonoBehaviour:
   - id: pw_technique
     branch: 1
     tier: 2
+    pathIndex: 0
     displayName: 'TECHNIQUE: Turbo Jet Mode'
     description: Holding click for 30 seconds triggers a skill check.Press Space
       to complete the skill check. Success adds a burn effect that cleans twice as
@@ -43679,6 +43683,7 @@ MonoBehaviour:
   - id: pw_rate2
     branch: 1
     tier: 3
+    pathIndex: 0
     displayName: Fire Hose
     description: Upgrade Pressure Nozzle. Hold wash rate becomes +20%.
     loreDescription: 
@@ -43691,6 +43696,7 @@ MonoBehaviour:
   - id: pw_momentum2
     branch: 1
     tier: 3
+    pathIndex: 0
     displayName: Kevlar Lining
     description: Upgrade Reinforced Hose. Momentum becomes +7% per second, up to
       +40%.
@@ -43704,6 +43710,7 @@ MonoBehaviour:
   - id: pw_rate3
     branch: 1
     tier: 4
+    pathIndex: 0
     displayName: Industrual Pump
     description: Upgrade Fire Hose. Hold wash rate becomes +25%.
     loreDescription: 
@@ -43716,6 +43723,7 @@ MonoBehaviour:
   - id: pw_momentum3
     branch: 1
     tier: 4
+    pathIndex: 0
     displayName: A Tank's Barrel
     description: Upgrade Kevlar Lining. Momentum becomes +10% per second, up to +50%.
     loreDescription: 
@@ -43728,6 +43736,7 @@ MonoBehaviour:
   - id: wb_unlock
     branch: 2
     tier: 1
+    pathIndex: 0
     displayName: The Wash Basin
     description: Unlock the wash basin sink. Base manual dishes and all per-click
       dish upgrades are doubled.
@@ -43740,6 +43749,7 @@ MonoBehaviour:
   - id: wb_hole1
     branch: 2
     tier: 2
+    pathIndex: 0
     displayName: Deeper Hole
     description: Increase basin depth. After manual washes, +2 dishes.
     loreDescription: 
@@ -43752,6 +43762,7 @@ MonoBehaviour:
   - id: wb_chance1
     branch: 2
     tier: 2
+    pathIndex: 0
     displayName: Ambidextrous
     description: 'Chance to clean extra dishes: 40% for +1, 15% for +2, 5% for +3.'
     loreDescription: 
@@ -43764,6 +43775,7 @@ MonoBehaviour:
   - id: wb_technique
     branch: 2
     tier: 2
+    pathIndex: 0
     displayName: 'TECHNIQUE: Overnight Soak'
     description: Every 100 dishes cleaned, your next manual wash cleans double dishes.
     loreDescription: 
@@ -43776,6 +43788,7 @@ MonoBehaviour:
   - id: wb_hole2
     branch: 2
     tier: 3
+    pathIndex: 0
     displayName: An Even Deeper Hole
     description: Increase depth further. +2 more dishes.
     loreDescription: 
@@ -43788,6 +43801,7 @@ MonoBehaviour:
   - id: wb_chance2
     branch: 2
     tier: 3
+    pathIndex: 0
     displayName: Hands and Feet
     description: 'Increases extra dish odds and cap: 50% +1, 25% +2, 10% +3, 5% +4.'
     loreDescription: 
@@ -43800,6 +43814,7 @@ MonoBehaviour:
   - id: wb_hole3
     branch: 2
     tier: 4
+    pathIndex: 0
     displayName: A Quarry
     description: Increase depth again. +2 more dishes.
     loreDescription: 
@@ -43812,6 +43827,7 @@ MonoBehaviour:
   - id: wb_chance3
     branch: 2
     tier: 4
+    pathIndex: 0
     displayName: The Perfect Soaker
     description: 'Guarantees +1 extra dish. Improves odds for more: 25% +2, 10% +3,
       10% +4, 5% +5.'
@@ -43825,6 +43841,7 @@ MonoBehaviour:
   - id: dw_unlock
     branch: 3
     tier: 1
+    pathIndex: 0
     displayName: The Dishwashing Machine
     description: Unlock the dishwasher sink. Adds a 5 minute rinse cycle. When complete,
       it auto-washes the amount of dishes your manual wash would do.
@@ -43837,6 +43854,7 @@ MonoBehaviour:
   - id: dw_amount1
     branch: 3
     tier: 2
+    pathIndex: 0
     displayName: More Racks
     description: Increase dishes done per cycle by 50%.
     loreDescription: 
@@ -43849,6 +43867,7 @@ MonoBehaviour:
   - id: dw_time1
     branch: 3
     tier: 2
+    pathIndex: 0
     displayName: Faster Cycle
     description: Decrease rinse cycle by 1 minute.
     loreDescription: 
@@ -43861,6 +43880,7 @@ MonoBehaviour:
   - id: dw_technique
     branch: 3
     tier: 2
+    pathIndex: 0
     displayName: 'TECHNIQUE: Heat Dry Boost'
     description: Every 10th auto-wash yields double cash.
     loreDescription: 
@@ -43873,6 +43893,7 @@ MonoBehaviour:
   - id: dw_amount2
     branch: 3
     tier: 3
+    pathIndex: 0
     displayName: Efficient Placement
     description: Increase dishes done per cycle by 100%.
     loreDescription: 
@@ -43885,6 +43906,7 @@ MonoBehaviour:
   - id: dw_time2
     branch: 3
     tier: 3
+    pathIndex: 0
     displayName: Increase Water Pressure
     description: Decrease rinse cycle by an additional minute.
     loreDescription: 
@@ -43897,6 +43919,7 @@ MonoBehaviour:
   - id: dw_amount3
     branch: 3
     tier: 4
+    pathIndex: 0
     displayName: XL Dishwasher
     description: Increase dishes done per cycle by 150%.
     loreDescription: 
@@ -43909,6 +43932,7 @@ MonoBehaviour:
   - id: dw_time3
     branch: 3
     tier: 4
+    pathIndex: 0
     displayName: Turbo DishWasher
     description: Decrease rinse cycle by an additional minute.
     loreDescription: 
@@ -60115,9 +60139,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1541346649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 242.6522, y: -50}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1973758885
@@ -62223,7 +62247,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &2049755939
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -62887,6 +62911,8 @@ MonoBehaviour:
   nodeButtonContainer: {fileID: 2090138120}
   nodeButtonPrefab: {fileID: 976200621818072958, guid: 89117bfbfd14a024cab32619d56cb99d, type: 3}
   tierRowPrefab: {fileID: 5586006626084036543, guid: 87c708a61f2fa4a4cbef95e416ef33ac, type: 3}
+  useHorizontalPaths: 1
+  pathArrowPrefab: {fileID: 0}
   nodeNameText: {fileID: 2059396969}
   nodeDescText: {fileID: 1734522160}
   nodeLoreText: {fileID: 958188500}
@@ -63188,7 +63214,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: 8
+  m_Spacing: 15
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0

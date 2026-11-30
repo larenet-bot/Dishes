@@ -54,8 +54,12 @@ public class SinkMenuUI : MonoBehaviour
     public Transform nodeButtonContainer;
     public Button nodeButtonPrefab;
 
-    [Header("Tier Rows (for tree layout)")]
+    [Header("Upgrade Path Rows")]
     public RectTransform tierRowPrefab;
+    [Tooltip("Group upgrades into horizontal progression paths instead of tier rows.")]
+    public bool useHorizontalPaths = true;
+    [Tooltip("Optional non-interactive arrow prefab. If empty, a simple arrow label is generated.")]
+    public RectTransform pathArrowPrefab;
 
     [Header("Node Details")]
     public TMP_Text nodeNameText;
@@ -453,6 +457,12 @@ public class SinkMenuUI : MonoBehaviour
     {
         ClearSpawnedButtons();
         if (sinkManager == null || nodeButtonContainer == null || nodeButtonPrefab == null) return;
+        if (useHorizontalPaths && tierRowPrefab != null)
+        {
+            BuildHorizontalPathButtons();
+            ForceLayoutRefresh();
+            return;
+        }
         var tiers = new SortedDictionary<int, List<SinkManager.SinkNode>>();
         foreach (var node in sinkManager.GetNodesForBranch(activeBranch))
         {
@@ -491,6 +501,122 @@ public class SinkMenuUI : MonoBehaviour
             }
         }
         ForceLayoutRefresh();
+    }
+
+    // Existing node IDs supply default rows without requiring scene migration.
+    // An explicit Inspector pathIndex takes precedence for new or rearranged nodes.
+    private static int GetHorizontalPathIndex(SinkManager.SinkNode node)
+    {
+        if (node.pathIndex > 0) return node.pathIndex;
+        switch (node.id)
+        {
+            case "pw_rate1": case "pw_rate2": case "pw_rate3":
+            case "wb_hole1": case "wb_hole2": case "wb_hole3":
+            case "dw_amount1": case "dw_amount2": case "dw_amount3":
+                return 1;
+            case "pw_momentum1": case "pw_momentum2": case "pw_momentum3":
+            case "wb_chance1": case "wb_chance2": case "wb_chance3":
+            case "dw_time1": case "dw_time2": case "dw_time3":
+                return 2;
+            case "pw_technique": case "wb_technique": case "wb_soak_popup":
+            case "dw_technique":
+                return 3;
+            default:
+                return 0;
+        }
+    }
+
+    private void BuildHorizontalPathButtons()
+    {
+        var paths = new SortedDictionary<int, List<SinkManager.SinkNode>>();
+        var unassigned = new List<SinkManager.SinkNode>();
+        // GetNodesForBranch already sorts by tier, then Inspector order.
+        foreach (var node in sinkManager.GetNodesForBranch(activeBranch))
+        {
+            if (node == null) continue;
+            if (node.unlocksSinkType)
+            {
+                if (!useSelector || !sinkManager.IsPurchased(node.id))
+                    SpawnHorizontalPathRow(new List<SinkManager.SinkNode> { node }, "Unlock");
+                continue;
+            }
+
+            int path = GetHorizontalPathIndex(node);
+            if (path <= 0)
+            {
+                // Do not hide or attach an unknown upgrade to an unrelated path.
+                unassigned.Add(node);
+                continue;
+            }
+            if (!paths.TryGetValue(path, out var rowNodes))
+            {
+                rowNodes = new List<SinkManager.SinkNode>();
+                paths.Add(path, rowNodes);
+            }
+            rowNodes.Add(node);
+        }
+        foreach (var path in paths)
+            SpawnHorizontalPathRow(path.Value, path.Key.ToString());
+        for (int i = 0; i < unassigned.Count; i++)
+            SpawnHorizontalPathRow(new List<SinkManager.SinkNode> { unassigned[i] }, "Extra_" + i);
+    }
+
+    private void SpawnHorizontalPathRow(List<SinkManager.SinkNode> nodes, string rowId)
+    {
+        var row = Instantiate(tierRowPrefab, nodeButtonContainer);
+        // Preserve the prefix used by existing row cleanup.
+        row.name = "TierRow_Path_" + rowId;
+        spawnedTierRows.Add(row);
+        row.anchorMin = new Vector2(0f, row.anchorMin.y);
+        row.anchorMax = new Vector2(1f, row.anchorMax.y);
+        row.offsetMin = new Vector2(0f, row.offsetMin.y);
+        row.offsetMax = new Vector2(0f, row.offsetMax.y);
+
+        SinkManager.SinkNode previous = null;
+        foreach (var node in nodes)
+        {
+            // Arrows are ordinary row children, not graph connections.
+            // Only show one if this adjacent node really requires the previous one.
+            if (previous != null && node.requires != null && node.requires.Contains(previous.id))
+                SpawnPathArrow(row);
+            var btn = Instantiate(nodeButtonPrefab, row);
+            spawnedButtons.Add(btn);
+            displayedNodes.Add(node);
+            RefreshNodeButton(btn, node);
+            string capturedId = node.id;
+            WireButton(btn, () => { selectedNodeId = capturedId; RefreshAll(); });
+            previous = node;
+        }
+    }
+
+    private void SpawnPathArrow(RectTransform row)
+    {
+        if (pathArrowPrefab != null)
+        {
+            var arrow = Instantiate(pathArrowPrefab, row);
+            arrow.name = "PathArrow";
+            foreach (var graphic in arrow.GetComponentsInChildren<Graphic>(true))
+                graphic.raycastTarget = false;
+            return;
+        }
+
+        var go = new GameObject("PathArrow", typeof(RectTransform), typeof(LayoutElement), typeof(TextMeshProUGUI));
+        go.transform.SetParent(row, false);
+        ((RectTransform)go.transform).sizeDelta = new Vector2(24f, 24f);
+        var layout = go.GetComponent<LayoutElement>();
+        layout.minWidth = layout.preferredWidth = 24f;
+        layout.minHeight = layout.preferredHeight = 24f;
+        layout.flexibleWidth = 0f;
+        layout.flexibleHeight = 0f;
+        var label = go.GetComponent<TextMeshProUGUI>();
+        label.text = ">";
+        label.fontSize = 24f;
+        label.alignment = TextAlignmentOptions.Center;
+        label.color = Color.white;
+        label.raycastTarget = false;
+        // Reuse the existing node font if available.
+        var sourceLabel = nodeButtonPrefab.GetComponentInChildren<TMP_Text>(true);
+        if (sourceLabel != null && sourceLabel.font != null) label.font = sourceLabel.font;
     }
 
     private void ClearSpawnedButtons()

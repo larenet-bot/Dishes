@@ -22,6 +22,8 @@ public class SinkManager : MonoBehaviour
         public string id;
         public SinkType branch = SinkType.PowerWasher;
         public int tier = 1;
+        [Tooltip("Horizontal upgrade path. 0 = automatic for existing nodes; 1, 2, 3... = explicit row.")]
+        [Min(0)] public int pathIndex = 0;
 
         [Header("Text")]
         public string displayName;
