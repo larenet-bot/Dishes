@@ -446,10 +446,23 @@ public class SinkMenuUI : MonoBehaviour
             state == NodeVisualState.NoMoney ? "COST" : "LOCKED";
         float alpha = state == NodeVisualState.Owned ? ownedAlpha : state == NodeVisualState.Buyable ? canBuyAlpha :
             state == NodeVisualState.NoMoney ? noMoneyAlpha : lockedAlpha;
-        string separator = tierRowPrefab == null ? "  " : "\n";
-        string techniqueTag = node.isTechnique ? " TECH" : "";
-        SetText(btn.GetComponentInChildren<TMP_Text>(true), $"T{node.tier}{techniqueTag}{separator}{node.displayName}{separator}{status}".Trim());
-        SetButtonAlpha(btn, alpha);
+        var nodeUI = btn.GetComponent<SinkUpgradeNodeUI>();
+        if (nodeUI != null && nodeUI.IsConfigured)
+        {
+            var presentationState = state == NodeVisualState.Owned ? SinkUpgradeNodeUI.VisualState.Owned :
+                state == NodeVisualState.Buyable ? SinkUpgradeNodeUI.VisualState.Available :
+                state == NodeVisualState.NoMoney ? SinkUpgradeNodeUI.VisualState.Unaffordable :
+                SinkUpgradeNodeUI.VisualState.Locked;
+            nodeUI.Refresh(node, presentationState, node.id == selectedNodeId);
+        }
+        else
+        {
+            // Keep the original single-label prefab working in unconverted scenes.
+            string separator = tierRowPrefab == null ? "  " : "\n";
+            string techniqueTag = node.isTechnique ? " TECH" : "";
+            SetText(btn.GetComponentInChildren<TMP_Text>(true), $"T{node.tier}{techniqueTag}{separator}{node.displayName}{separator}{status}".Trim());
+            SetButtonAlpha(btn, alpha);
+        }
         btn.interactable = !IsBranchLockedOut(activeBranch);
     }
 

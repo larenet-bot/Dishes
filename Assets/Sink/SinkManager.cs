@@ -30,6 +30,10 @@ public class SinkManager : MonoBehaviour
         [TextArea] public string description;
         [TextArea] public string loreDescription;
 
+        [Header("Visuals")]
+        [Tooltip("Optional artwork for this upgrade on the redesigned node prefab.")]
+        public Sprite upgradeIcon;
+
         [Header("Purchase")]
         public float cost = 0f;
         public bool isTechnique = false;
