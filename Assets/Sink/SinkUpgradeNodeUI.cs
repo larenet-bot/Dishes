@@ -21,6 +21,8 @@ public class SinkUpgradeNodeUI : MonoBehaviour
     public TMP_Text tierText;
     [Tooltip("A separate non-interactive outline image, visible in addition to any purchase state.")]
     public Image selectionOutline;
+    [Tooltip("Optional child GameObject containing the selection border graphics. Takes precedence over Selection Outline Image.")]
+    public GameObject selectionOutlineObject;
     [Tooltip("Optional separate image or border for technique upgrades.")]
     public Image techniqueFrame;
 
@@ -67,6 +69,11 @@ public class SinkUpgradeNodeUI : MonoBehaviour
         SetNonRaycast(tierText);
         SetNonRaycast(upgradeIcon);
         SetNonRaycast(selectionOutline);
+        if (selectionOutlineObject != null)
+        {
+            foreach (Graphic graphic in selectionOutlineObject.GetComponentsInChildren<Graphic>(true))
+                SetNonRaycast(graphic);
+        }
         SetNonRaycast(techniqueFrame);
     }
 
@@ -98,8 +105,13 @@ public class SinkUpgradeNodeUI : MonoBehaviour
             if (upgradeIcon.sprite != sprite) upgradeIcon.sprite = sprite;
             upgradeIcon.enabled = sprite != null;
         }
-        // Use Image.enabled rather than disabling the whole object, so layout stays stable.
-        if (selectionOutline != null) selectionOutline.enabled = selected;
+        // A grouped outline can contain multiple graphics. Keep the old single-image option for existing prefabs.
+        if (selectionOutlineObject != null)
+        {
+            if (selectionOutlineObject.activeSelf != selected)
+                selectionOutlineObject.SetActive(selected);
+        }
+        else if (selectionOutline != null) selectionOutline.enabled = selected;
         if (techniqueFrame != null) techniqueFrame.enabled = node.isTechnique;
     }
 
