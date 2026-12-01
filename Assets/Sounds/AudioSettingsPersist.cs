@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Audio;
 
+[DefaultExecutionOrder(-100)]
 public class AudioSettingsPersist : MonoBehaviour
 {
     public static AudioSettingsPersist instance;
@@ -20,9 +21,53 @@ public class AudioSettingsPersist : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+    }
 
-        // Load and apply saved audio settings immediately
-        ApplyAudioSettings();
+    private void Start()
+    {
+        // Unity initializes the mixer after Awake. Apply saved gains before normal playback.
+        if (instance == this)
+            ApplyAudioSettings();
+    }
+
+    // If Play starts directly in a kitchen, the main-menu singleton may not exist.
+    // This callback only discovers the mixer and creates the component; Start applies it.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void EnsureStartupInstance()
+    {
+        if (instance != null)
+            return;
+
+        AudioMixer mixer = null;
+        var manager = FindAnyObjectByType<AudioManager>();
+        if (manager != null)
+        {
+            if (manager.musicGroup != null)
+                mixer = manager.musicGroup.audioMixer;
+            else if (manager.sfxGroup != null)
+                mixer = manager.sfxGroup.audioMixer;
+        }
+
+        // The options panel may be inactive when a kitchen is loaded.
+        if (mixer == null)
+        {
+            var settings = FindAnyObjectByType<SettingsMenu>(FindObjectsInactive.Include);
+            if (settings != null)
+                mixer = settings.audioMixer;
+        }
+
+        if (mixer == null)
+            return;
+
+        var root = new GameObject(nameof(AudioSettingsPersist));
+        var persistence = root.AddComponent<AudioSettingsPersist>();
+        persistence.audioMixer = mixer;
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+            instance = null;
     }
 
     private void ApplyAudioSettings()

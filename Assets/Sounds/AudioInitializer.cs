@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.Audio;
 
+[DefaultExecutionOrder(-100)]
 public class AudioInitializer : MonoBehaviour
 {
     public AudioMixer audioMixer;
 
-    void Awake()
+    // The mixer is ready in Start; SetFloat in Awake can be overwritten by Unity.
+    void Start()
     {
         // Load saved settings or use 0.5f (50%) as default
         float master = PlayerPrefs.GetFloat("Master", 0.5f);
