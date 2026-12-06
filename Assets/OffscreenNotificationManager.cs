@@ -134,6 +134,17 @@ public class OffscreenNotificationManager : MonoBehaviour
         NotifyUntilVisible(target.transform);
     }
 
+    // Check whether an active target is within the same horizontal viewport used by notifications.
+    public bool IsTargetVisible(Transform target)
+    {
+        if (targetCamera == null)
+            targetCamera = Camera.main;
+
+        return target != null && target.gameObject.activeInHierarchy &&
+            TryGetViewportXRange(target, out float minX, out float maxX) &&
+            GetHorizontalState(minX, maxX) == HorizontalState.Visible;
+    }
+
     private float GetFlashAlpha()
     {
         float cycle = Mathf.Max(0.1f, flashCycleSeconds);
@@ -164,6 +175,11 @@ public class OffscreenNotificationManager : MonoBehaviour
         if (!TryGetViewportXRange(target, out float minX, out float maxX))
             return HorizontalState.Visible;
 
+        return GetHorizontalState(minX, maxX);
+    }
+
+    private HorizontalState GetHorizontalState(float minX, float maxX)
+    {
         float leftEdge = viewportPadding;
         float rightEdge = 1f - viewportPadding;
 

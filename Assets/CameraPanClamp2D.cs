@@ -34,6 +34,13 @@ public class CameraPanClamp2D : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (guidedIntroManager != null && !guidedIntroManager.CanMoveCamera())
+        {
+            targetX = transform.position.x;
+            velX = 0f;
+            return;
+        }
+
         CacheBoundsIfNeeded();
 
         float deltaX = 0f;
@@ -42,11 +49,6 @@ public class CameraPanClamp2D : MonoBehaviour
         if (panWithKeyboard)
         {
             float h = Input.GetAxisRaw("Horizontal");
-
-            if (h != 0f && guidedIntroManager != null)
-            {
-                guidedIntroManager.ReportMovementPerformed();
-            }
 
             deltaX += h * keyboardSpeed * Time.unscaledDeltaTime;
         }

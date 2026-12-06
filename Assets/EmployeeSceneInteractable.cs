@@ -116,6 +116,12 @@ public class EmployeeSceneInteractable : MonoBehaviour, IPointerEnterHandler, IP
         employeeManager.PlayEmployeePurchaseSfx(employeeIndex);
     }
 
+    // Check ownership of this employee in the specified kitchen.
+    public bool IsOwnedBy(EmployeeManager manager)
+    {
+        return manager != null && employeeManager == manager && manager.IsEmployeeOwned(employeeIndex);
+    }
+
     private bool CanRespond()
     {
         if (employeeManager == null)

@@ -115,12 +115,6 @@ public class DishClicker : MonoBehaviour
             return;
         }
 
-        // Tell the guided intro that the player clicked a dish.
-        if (guidedIntroManager != null)
-        {
-            guidedIntroManager.ReportCompletion(CompletionType.DishClicked);
-        }
-
         int stagesPerClick = upgrades != null ? Mathf.Max(1, upgrades.GetCurrentStagesPerClick()) : 1;
 
         AdvanceDishProgress(
@@ -244,6 +238,11 @@ public class DishClicker : MonoBehaviour
         currentClicks = 0;
 
         float reward = ScoreManager.Instance.OnDishCleaned(currentDish, dishesAwarded);
+
+        if (isManual && guidedIntroManager != null)
+        {
+            guidedIntroManager.ReportDishCleaned();
+        }
 
         if (isManual && washBasinSoakTechnique != null)
         {

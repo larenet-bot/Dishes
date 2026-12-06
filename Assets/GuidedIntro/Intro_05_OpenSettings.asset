@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Intro_05_OpenSettings
   m_EditorClassIdentifier: Assembly-CSharp::GuidedIntroStep
   speakerName: Duck
-  dialogueText: Feel free to make the kitchen more comfortable for yourself
-  instructionText: press esc or click cog
+  dialogueText: That's all for now! Feel free to make the kitchen more comfortable for yourself.
+  instructionText: Press Esc or click the cog
   completionType: 9
   requiredActions: 1
   targetObject: {fileID: 0}

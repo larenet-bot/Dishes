@@ -13,7 +13,9 @@ public class GuidedIntroUI : MonoBehaviour
 
     private void Awake()
     {
-        // The guided intro should not be visible when the scene starts.
+        foreach (Graphic graphic in GetComponentsInChildren<Graphic>(true))
+            graphic.raycastTarget = false;
+
         Hide();
     }
 
@@ -25,6 +27,7 @@ public class GuidedIntroUI : MonoBehaviour
             return;
         }
 
+        gameObject.SetActive(true);
         dialoguePanel.SetActive(true);
 
         speakerNameText.text = step.speakerName;

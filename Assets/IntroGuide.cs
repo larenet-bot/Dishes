@@ -46,5 +46,9 @@ public enum CompletionType
     EmployeePurchased,
     MovementPerformed,
     SettingsOpened,
-    AchievementUnlocked
+    AchievementUnlocked,
+    DishCleaned,
+    EmployeeViewed,
+    MopPurchased,
+    AnywhereClicked
 }

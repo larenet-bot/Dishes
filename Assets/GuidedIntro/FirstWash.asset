@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: FirstWash
   m_EditorClassIdentifier: Assembly-CSharp::GuidedIntroStep
   speakerName: Duck
-  dialogueText: Those won't clean themsleves, you best get started
-  instructionText: Click on the Center Dish
-  completionType: 1
-  requiredActions: 3
+  dialogueText: Those won't clean themselves, you best get started
+  instructionText: Clean your first dish
+  completionType: 11
+  requiredActions: 1
   targetObject: {fileID: 0}
   highlightTarget: 1
