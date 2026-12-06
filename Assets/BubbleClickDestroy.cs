@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 public class BubbleClickDestroy : MonoBehaviour
 {
     private BubblePopSound popSound;
+    private Upgrades upgrades;
 
     public enum BubbleAwardType
     {
@@ -30,7 +31,7 @@ public class BubbleClickDestroy : MonoBehaviour
         [Min(0f)] public float weight = 1f;
     }
 
-    [Tooltip("Optional weighted roll list. Set weight to 0 to exclude a type. If empty, all types are equally likely.")]
+    [Tooltip("Optional weighted roll list. Set weight to 0 to exclude a type. Unlocked types not listed here are added with weight 1.")]
     [SerializeField] private AwardRoll[] awardRolls;
 
     [Header("Award Title")]
@@ -64,12 +65,13 @@ public class BubbleClickDestroy : MonoBehaviour
 
     private void Awake()
     {
-        PickRandomAwardIfNeeded();
+        upgrades = FindAnyObjectByType<Upgrades>();
     }
 
     private void Start()
     {
         popSound = GetComponent<BubblePopSound>();
+        PickRandomAwardIfNeeded();
     }
 
     private void OnMouseDown()
@@ -167,14 +169,23 @@ public class BubbleClickDestroy : MonoBehaviour
 
     private void PickRandomAwardIfNeeded()
     {
+        if (upgrades == null)
+            upgrades = FindAnyObjectByType<Upgrades>();
+
         if (!randomizeAwardOnSpawn)
+        {
+            if (!IsAwardUnlocked(awardType))
+            {
+                awardType = GetRandomUnlockedAward();
+                awardTitle = ToPrettyTitle(awardType.ToString());
+            }
             return;
+        }
 
         // No list => uniform roll across all award types.
         if (awardRolls == null || awardRolls.Length == 0)
         {
-            int count = Enum.GetValues(typeof(BubbleAwardType)).Length;
-            awardType = (BubbleAwardType)UnityEngine.Random.Range(0, count);
+            awardType = GetRandomUnlockedAward();
             awardTitle = ToPrettyTitle(awardType.ToString());
             return;
         }
@@ -185,13 +196,20 @@ public class BubbleClickDestroy : MonoBehaviour
             var entry = awardRolls[i];
             if (entry == null) continue;
             if (entry.weight <= 0f) continue;
+            if (!IsAwardUnlocked(entry.type)) continue;
             totalWeight += entry.weight;
+        }
+
+        BubbleAwardType[] allTypes = (BubbleAwardType[])Enum.GetValues(typeof(BubbleAwardType));
+        for (int i = 0; i < allTypes.Length; i++)
+        {
+            if (IsAwardUnlocked(allTypes[i]) && !HasAwardRoll(allTypes[i]))
+                totalWeight += 1f;
         }
 
         if (totalWeight <= 0f)
         {
-            int count = Enum.GetValues(typeof(BubbleAwardType)).Length;
-            awardType = (BubbleAwardType)UnityEngine.Random.Range(0, count);
+            awardType = GetRandomUnlockedAward();
             awardTitle = ToPrettyTitle(awardType.ToString());
             return;
         }
@@ -202,6 +220,7 @@ public class BubbleClickDestroy : MonoBehaviour
             var entry = awardRolls[i];
             if (entry == null) continue;
             if (entry.weight <= 0f) continue;
+            if (!IsAwardUnlocked(entry.type)) continue;
 
             roll -= entry.weight;
             if (roll <= 0f)
@@ -214,12 +233,65 @@ public class BubbleClickDestroy : MonoBehaviour
             }
         }
 
-        // Fallback
-        var last = awardRolls[awardRolls.Length - 1];
-        awardType = last != null ? last.type : BubbleAwardType.InstantCash;
-        awardTitle = (last != null && !string.IsNullOrWhiteSpace(last.title))
-            ? last.title
-            : ToPrettyTitle(awardType.ToString());
+        for (int i = 0; i < allTypes.Length; i++)
+        {
+            BubbleAwardType type = allTypes[i];
+            if (!IsAwardUnlocked(type) || HasAwardRoll(type))
+                continue;
+
+            roll -= 1f;
+            if (roll <= 0f)
+            {
+                awardType = type;
+                awardTitle = ToPrettyTitle(type.ToString());
+                return;
+            }
+        }
+
+        awardType = GetRandomUnlockedAward();
+        awardTitle = ToPrettyTitle(awardType.ToString());
+    }
+
+    private bool HasAwardRoll(BubbleAwardType type)
+    {
+        for (int i = 0; i < awardRolls.Length; i++)
+        {
+            if (awardRolls[i] != null && awardRolls[i].type == type)
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool IsAwardUnlocked(BubbleAwardType type)
+    {
+        return upgrades == null || upgrades.IsBubbleEffectUnlocked(type);
+    }
+
+    private BubbleAwardType GetRandomUnlockedAward()
+    {
+        BubbleAwardType[] values = (BubbleAwardType[])Enum.GetValues(typeof(BubbleAwardType));
+        int availableCount = 0;
+        for (int i = 0; i < values.Length; i++)
+        {
+            if (IsAwardUnlocked(values[i]))
+                availableCount++;
+        }
+
+        if (availableCount == 0)
+            return BubbleAwardType.InstantCash;
+
+        int selected = UnityEngine.Random.Range(0, availableCount);
+        for (int i = 0; i < values.Length; i++)
+        {
+            if (!IsAwardUnlocked(values[i]))
+                continue;
+
+            if (selected-- == 0)
+                return values[i];
+        }
+
+        return BubbleAwardType.InstantCash;
     }
 
     private static string ToPrettyTitle(string camel)

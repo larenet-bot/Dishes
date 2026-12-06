@@ -47,21 +47,26 @@ public class EmployeePurchaseSpin : MonoBehaviour
         if (!originalCaptured)
             CacheOriginalTransform();
 
-        // If a spin is already running, stop it and restore the transform so the new spin always starts from the same baseline.
-        if (spinCoroutine != null)
-        {
-            StopCoroutine(spinCoroutine);
-            spinCoroutine = null;
-
-            // restore transform and animator to original state
-            transform.localRotation = originalLocalRotation;
-            transform.localScale = originalLocalScale;
-
-            if (cachedAnimator != null)
-                cachedAnimator.enabled = animatorWasEnabled;
-        }
-
+        StopSpin();
         spinCoroutine = StartCoroutine(SpinCoroutine());
+    }
+
+    public void StopSpin()
+    {
+        if (spinCoroutine == null)
+            return;
+
+        StopCoroutine(spinCoroutine);
+        spinCoroutine = null;
+        transform.localRotation = originalLocalRotation;
+        transform.localScale = originalLocalScale;
+
+        if (cachedAnimator != null && animatorWasEnabled)
+        {
+            cachedAnimator.enabled = true;
+            cachedAnimator.Rebind();
+            cachedAnimator.Update(0f);
+        }
     }
 
     private IEnumerator SpinCoroutine()

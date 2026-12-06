@@ -18,6 +18,7 @@ public class SaveData
     public int currentGloveIndex = 0;
     public int currentSpongeIndex = 0;
     public int currentPiggyBankIndex = 0;
+    public int currentBubbleEffectIndex = 0;
     public int currentMopIndex = 0;
     public string selectedMopFilterId = "clean";
     public List<string> purchasedMopFilterIds = new List<string> { "clean" };
@@ -61,6 +62,7 @@ public class KitchenSaveData
     public int currentGloveIndex = 0;
     public int currentSpongeIndex = 0;
     public int currentPiggyBankIndex = 0;
+    public int currentBubbleEffectIndex = 0;
     public int currentMopIndex = 0;
     public string selectedMopFilterId = "clean";
     public List<string> purchasedMopFilterIds = new List<string> { "clean" };

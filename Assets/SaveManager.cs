@@ -564,7 +564,8 @@ public class SaveManager : MonoBehaviour
             kitchen.currentGloveIndex,
             kitchen.currentSpongeIndex,
             kitchen.radioOwned,
-            kitchen.currentPiggyBankIndex
+            kitchen.currentPiggyBankIndex,
+            kitchen.currentBubbleEffectIndex
         );
 
         if (mop != null)
@@ -922,7 +923,8 @@ public class SaveManager : MonoBehaviour
             out kitchen.currentGloveIndex,
             out kitchen.currentSpongeIndex,
             out kitchen.currentPiggyBankIndex,
-            out kitchen.radioOwned
+            out kitchen.radioOwned,
+            out kitchen.currentBubbleEffectIndex
         );
 
         if (mop != null)

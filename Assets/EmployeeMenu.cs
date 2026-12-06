@@ -26,6 +26,9 @@ public class EmployeeManager : MonoBehaviour
         public string employeeName;
         [TextArea] public string description;
 
+        [Tooltip("Prevents this employee from spinning during purchases and the Happy Employees effect.")]
+        public bool disableSpinAnimation;
+
         [Tooltip("Starting cost for this employee.")]
         public float baseCost = 1f;
 
@@ -104,6 +107,10 @@ public class EmployeeManager : MonoBehaviour
     [SerializeField] private float employeeProfitInterval = 1f;
 
     private float employeeProfitTimer = 0f;
+
+    [Header("Happy Employees Animation")]
+    [SerializeField] private float happyEmployeesSpinInterval = 0.6f;
+    private Coroutine happyEmployeesSpinCoroutine;
 
     [Header("UI: Employees Menu")]
     [SerializeField] private GameObject employeesPanel;
@@ -422,6 +429,19 @@ public class EmployeeManager : MonoBehaviour
 
             obj.SetActive(true);
 
+            EmployeePurchaseSpin spin = obj.GetComponent<EmployeePurchaseSpin>();
+            if (emp.disableSpinAnimation)
+            {
+                if (spin != null)
+                    spin.StopSpin();
+
+                Animator excludedAnimator = obj.GetComponent<Animator>();
+                if (excludedAnimator != null)
+                    excludedAnimator.enabled = false;
+
+                continue;
+            }
+
             Animator animator = obj.GetComponent<Animator>();
 
             if (animator != null)
@@ -432,7 +452,7 @@ public class EmployeeManager : MonoBehaviour
             }
 
             // If the object supports a spin on purchase, trigger it now that it's active.
-            var spin = obj.GetComponent<EmployeePurchaseSpin>();
+                spin = obj.GetComponent<EmployeePurchaseSpin>();
             if (spin == null)
                 spin = obj.AddComponent<EmployeePurchaseSpin>();
 
@@ -455,6 +475,73 @@ public class EmployeeManager : MonoBehaviour
 
             // Play immediately (no activation required for already-active objects).
             spin.PlaySpin();
+        }
+    }
+
+    public void StartHappyEmployeesSpinning()
+    {
+        if (scoreManager == null)
+            scoreManager = FindFirstObjectByType<ScoreManager>();
+
+        if (scoreManager == null || happyEmployeesSpinCoroutine != null)
+            return;
+
+        happyEmployeesSpinCoroutine = StartCoroutine(SpinEmployeesWhileHappy());
+    }
+
+    public void StopHappyEmployeesSpinning()
+    {
+        if (happyEmployeesSpinCoroutine != null)
+        {
+            StopCoroutine(happyEmployeesSpinCoroutine);
+            happyEmployeesSpinCoroutine = null;
+        }
+
+        StopEmployeePurchaseSpins();
+    }
+
+    private IEnumerator SpinEmployeesWhileHappy()
+    {
+        while (scoreManager != null && scoreManager.IsHappyEmployeesActive)
+        {
+            for (int i = 0; i < employees.Count; i++)
+            {
+                EmployeeDefinition emp = employees[i];
+                if (emp != null && emp.count > 0 && !emp.disableSpinAnimation)
+                    TryPlayPurchaseSpin(emp);
+            }
+
+            float elapsed = 0f;
+            float interval = Mathf.Max(0.1f, happyEmployeesSpinInterval);
+            while (elapsed < interval && scoreManager != null && scoreManager.IsHappyEmployeesActive)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+        }
+
+        StopEmployeePurchaseSpins();
+        happyEmployeesSpinCoroutine = null;
+    }
+
+    private void StopEmployeePurchaseSpins()
+    {
+        for (int i = 0; i < employees.Count; i++)
+        {
+            EmployeeDefinition emp = employees[i];
+            if (emp == null || emp.firstPurchaseAnimationObjects == null)
+                continue;
+
+            for (int j = 0; j < emp.firstPurchaseAnimationObjects.Length; j++)
+            {
+                GameObject obj = emp.firstPurchaseAnimationObjects[j];
+                if (obj == null)
+                    continue;
+
+                EmployeePurchaseSpin spin = obj.GetComponent<EmployeePurchaseSpin>();
+                if (spin != null)
+                    spin.StopSpin();
+            }
         }
     }
 

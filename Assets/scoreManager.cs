@@ -605,6 +605,11 @@ public class ScoreManager : MonoBehaviour
         happyEmployeesDuration = seconds;
         happyEmployeesEndTime = Time.time + seconds;
 
+        if (employeeManager == null)
+            employeeManager = FindFirstObjectByType<EmployeeManager>();
+        if (employeeManager != null)
+            employeeManager.StartHappyEmployeesSpinning();
+
         SetBuffUIActive(happyEmployeesTimerRoot, happyEmployeesTimerFill, true);
         NotifyProfitChanged();
     }
@@ -643,6 +648,8 @@ public class ScoreManager : MonoBehaviour
                 happyEmployeesEndTime = -1f;
                 happyEmployeesDuration = 0f;
                 happyEmployeesMultiplier = 1f;
+                if (employeeManager != null)
+                    employeeManager.StopHappyEmployeesSpinning();
                 NotifyProfitChanged();
             }
             SetBuffUIActive(happyEmployeesTimerRoot, happyEmployeesTimerFill, false);

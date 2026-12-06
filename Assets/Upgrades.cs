@@ -49,6 +49,18 @@ public class Upgrades : MonoBehaviour
     }
 
     [Serializable]
+    public class BubbleEffectTier
+    {
+        public string tierName;
+        [TextArea] public string description;
+        [TextArea] public string loreDescription;
+        public float cost;
+        public int requiredDishes;
+        public BubbleClickDestroy.BubbleAwardType effectToUnlock;
+        public Sprite icon;
+    }
+
+    [Serializable]
     public class SpongeTier
     {
         public string tierName;
@@ -93,6 +105,20 @@ public class Upgrades : MonoBehaviour
     public TMP_Text piggyBankCostText;
     public Button piggyBankUpgradeButton;
     public Button piggyBankCloseButton;
+
+    [Header("Bubble Effect Tiers")]
+    public List<BubbleEffectTier> bubbleEffectTiers = new List<BubbleEffectTier>();
+
+    [Header("Bubble Effect UI")]
+    public GameObject bubbleEffectMenuPanel;
+    public TMP_Text bubbleEffectNameText;
+    public TMP_Text bubbleEffectDescText;
+    public TMP_Text bubbleEffectCostText;
+    public Button bubbleEffectUpgradeButton;
+    public Button bubbleEffectCloseButton;
+
+    [Header("HUD Button Image")]
+    public Image bubbleEffectButtonImage;
 
     [Header("HUD Button Image")]
     public Image piggyBankButtonImage;
@@ -172,6 +198,7 @@ public class Upgrades : MonoBehaviour
     private int currentSpongeIndex = 0;
     private int currentRadioIndex = 0;
     private int currentPiggyBankIndex = 0;
+    private int currentBubbleEffectIndex = 0;
 
     private EmployeeManager employeeManager;
     private ScoreManager scoreManager;
@@ -216,6 +243,7 @@ public class Upgrades : MonoBehaviour
         CloseRadioMenu();
         CloseRadioControlPanel();
         ClosePiggyBankMenu();
+        CloseBubbleEffectMenu();
     }
 
     private void Start()
@@ -225,12 +253,15 @@ public class Upgrades : MonoBehaviour
         UpdateSpongeMenuUI();
         UpdateRadioMenuUI();
         UpdatePiggyBankMenuUI();
+        UpdateBubbleEffectMenuUI();
     }
 
     private void Update()
     {
         if (piggyBankMenuPanel != null && piggyBankMenuPanel.activeSelf)
             UpdatePiggyBankMenuUI();
+        if (bubbleEffectMenuPanel != null && bubbleEffectMenuPanel.activeSelf)
+            UpdateBubbleEffectMenuUI();
         if (soapMenuPanel != null && soapMenuPanel.activeSelf)
             UpdateSoapMenuUI();
 
@@ -269,6 +300,7 @@ public class Upgrades : MonoBehaviour
         CloseRadioMenu();
         CloseRadioControlPanel();
         ClosePiggyBankMenu();
+        CloseBubbleEffectMenu();
     }
 
     private void SeedDefaultTiers()
@@ -310,6 +342,43 @@ public class Upgrades : MonoBehaviour
                 requiredDishes = 100
             });
         }
+
+        if (bubbleEffectTiers.Count == 0)
+        {
+            bubbleEffectTiers.Add(new BubbleEffectTier
+            {
+                tierName = "Basic Bubbles",
+                description = "Bubbles award instant cash.",
+                cost = 0f,
+                requiredDishes = 0,
+                effectToUnlock = BubbleClickDestroy.BubbleAwardType.InstantCash
+            });
+            bubbleEffectTiers.Add(new BubbleEffectTier
+            {
+                tierName = "Express Wash",
+                description = "Unlocks bubbles that instantly wash dishes.",
+                cost = 250f,
+                requiredDishes = 25,
+                effectToUnlock = BubbleClickDestroy.BubbleAwardType.InstantWash
+            });
+            bubbleEffectTiers.Add(new BubbleEffectTier
+            {
+                tierName = "Happy Employees",
+                description = "Unlocks bubbles that boost employee speed.",
+                cost = 750f,
+                requiredDishes = 75,
+                effectToUnlock = BubbleClickDestroy.BubbleAwardType.HappyEmployees
+            });
+            bubbleEffectTiers.Add(new BubbleEffectTier
+            {
+                tierName = "Well Motivated",
+                description = "Unlocks bubbles that greatly boost dish profits.",
+                cost = 2000f,
+                requiredDishes = 200,
+                effectToUnlock = BubbleClickDestroy.BubbleAwardType.WellMotivated
+            });
+        }
+
         if (soapTiers.Count == 0)
         {
             soapTiers.Add(new SoapTier
@@ -449,6 +518,29 @@ public class Upgrades : MonoBehaviour
         if (backgroundOverlayButton != null && !AnyUpgradePanelOpen())
             backgroundOverlayButton.gameObject.SetActive(false);
     }
+
+    public void OpenBubbleEffectMenu()
+    {
+        if (bubbleEffectMenuPanel == null) return;
+
+        UpdateBubbleEffectMenuUI();
+
+        if (backgroundOverlayButton != null)
+            backgroundOverlayButton.gameObject.SetActive(true);
+
+        bubbleEffectMenuPanel.SetActive(true);
+    }
+
+    public void CloseBubbleEffectMenu()
+    {
+        if (bubbleEffectMenuPanel == null) return;
+
+        bubbleEffectMenuPanel.SetActive(false);
+
+        if (backgroundOverlayButton != null && !AnyUpgradePanelOpen())
+            backgroundOverlayButton.gameObject.SetActive(false);
+    }
+
     private void WireButtons()
     {
         if (piggyBankUpgradeButton != null)
@@ -461,6 +553,18 @@ public class Upgrades : MonoBehaviour
         {
             piggyBankCloseButton.onClick.RemoveAllListeners();
             piggyBankCloseButton.onClick.AddListener(ClosePiggyBankMenu);
+        }
+
+        if (bubbleEffectUpgradeButton != null)
+        {
+            bubbleEffectUpgradeButton.onClick.RemoveAllListeners();
+            bubbleEffectUpgradeButton.onClick.AddListener(OnBubbleEffectUpgradeButton);
+        }
+
+        if (bubbleEffectCloseButton != null)
+        {
+            bubbleEffectCloseButton.onClick.RemoveAllListeners();
+            bubbleEffectCloseButton.onClick.AddListener(CloseBubbleEffectMenu);
         }
         if (soapUpgradeButton != null)
         {
@@ -524,6 +628,7 @@ public class Upgrades : MonoBehaviour
                 CloseRadioMenu();
                 CloseRadioControlPanel();
                 ClosePiggyBankMenu();
+                CloseBubbleEffectMenu();
             });
 
             if (backgroundOverlayButton.gameObject.activeSelf)
@@ -741,6 +846,51 @@ public class Upgrades : MonoBehaviour
                 btnText.SetText("Max");
         }
     }
+
+    private void UpdateBubbleEffectMenuUI()
+    {
+        if (bubbleEffectTiers == null || bubbleEffectTiers.Count == 0) return;
+
+        BubbleEffectTier current = bubbleEffectTiers[Mathf.Clamp(currentBubbleEffectIndex, 0, bubbleEffectTiers.Count - 1)];
+
+        if (bubbleEffectNameText != null)
+            bubbleEffectNameText.text = current.tierName;
+
+        if (bubbleEffectDescText != null)
+            bubbleEffectDescText.text = current.description;
+
+        if (bubbleEffectCostText != null)
+            bubbleEffectCostText.text = string.IsNullOrEmpty(current.loreDescription) ? string.Empty : current.loreDescription;
+
+        if (bubbleEffectButtonImage != null && current.icon != null)
+            bubbleEffectButtonImage.sprite = current.icon;
+
+        bool hasNext = currentBubbleEffectIndex < bubbleEffectTiers.Count - 1;
+        if (bubbleEffectUpgradeButton == null) return;
+
+        TMP_Text btnText = bubbleEffectUpgradeButton.GetComponentInChildren<TMP_Text>();
+        if (hasNext)
+        {
+            BubbleEffectTier next = bubbleEffectTiers[currentBubbleEffectIndex + 1];
+            float wallet = scoreManager != null ? scoreManager.GetTotalProfit() : 0f;
+            bool unlocked = scoreManager != null && scoreManager.GetTotalDishes() >= next.requiredDishes;
+            bubbleEffectUpgradeButton.interactable = unlocked && wallet >= next.cost;
+
+            if (btnText != null)
+            {
+                btnText.SetText(unlocked
+                    ? $"Unlock for {BigNumberFormatter.FormatMoney((double)next.cost)}"
+                    : $"Locked: {BigNumberFormatter.FormatNumber(next.requiredDishes)} dishes");
+            }
+        }
+        else
+        {
+            bubbleEffectUpgradeButton.interactable = false;
+            if (btnText != null)
+                btnText.SetText("Max");
+        }
+    }
+
     private void UpdatePiggyBankMenuUI()
     {
         if (piggyBankTiers == null || piggyBankTiers.Count == 0)
@@ -827,6 +977,38 @@ public class Upgrades : MonoBehaviour
         UpdatePiggyBankMenuUI();
 
         Debug.Log($"[Upgrades] Upgraded to {next.tierName}");
+    }
+
+    private void OnBubbleEffectUpgradeButton()
+    {
+        if (bubbleEffectTiers == null || currentBubbleEffectIndex >= bubbleEffectTiers.Count - 1)
+            return;
+
+        BubbleEffectTier next = bubbleEffectTiers[currentBubbleEffectIndex + 1];
+        if (scoreManager == null || scoreManager.GetTotalDishes() < next.requiredDishes)
+            return;
+
+        if (scoreManager.GetTotalProfit() < next.cost)
+            return;
+
+        scoreManager.SubtractProfit(next.cost, isPurchase: true);
+        currentBubbleEffectIndex++;
+        UpdateBubbleEffectMenuUI();
+    }
+
+    public bool IsBubbleEffectUnlocked(BubbleClickDestroy.BubbleAwardType effect)
+    {
+        if (bubbleEffectTiers == null || bubbleEffectTiers.Count == 0)
+            return effect == BubbleClickDestroy.BubbleAwardType.InstantCash;
+
+        int lastUnlockedIndex = Mathf.Clamp(currentBubbleEffectIndex, 0, bubbleEffectTiers.Count - 1);
+        for (int i = 0; i <= lastUnlockedIndex; i++)
+        {
+            if (bubbleEffectTiers[i] != null && bubbleEffectTiers[i].effectToUnlock == effect)
+                return true;
+        }
+
+        return false;
     }
     private void UpdateSpongeMenuUI()
     {
@@ -1240,11 +1422,23 @@ public class Upgrades : MonoBehaviour
     out int piggyBank,
     out bool radioOwned)
     {
+        GetSaveState(out soap, out glove, out sponge, out piggyBank, out radioOwned, out _);
+    }
+
+    public void GetSaveState(
+    out int soap,
+    out int glove,
+    out int sponge,
+    out int piggyBank,
+    out bool radioOwned,
+    out int bubbleEffect)
+    {
         soap = currentSoapIndex;
         glove = currentGloveIndex;
         sponge = currentSpongeIndex;
         piggyBank = currentPiggyBankIndex;
         radioOwned = radioPurchased;
+        bubbleEffect = currentBubbleEffectIndex;
     }
 
     public void SetRadioOwnedForSave(bool owned)
@@ -1259,10 +1453,15 @@ public class Upgrades : MonoBehaviour
 
     public void ApplySaveState(int soap, int glove, int sponge, int piggyBank)
     {
-        ApplySaveState(soap, glove, sponge, radioPurchased, piggyBank);
+        ApplySaveState(soap, glove, sponge, radioPurchased, piggyBank, 0);
     }
 
     public void ApplySaveState(int soap, int glove, int sponge, bool radioOwned, int piggyBank)
+    {
+        ApplySaveState(soap, glove, sponge, radioOwned, piggyBank, 0);
+    }
+
+    public void ApplySaveState(int soap, int glove, int sponge, bool radioOwned, int piggyBank, int bubbleEffect)
     {
         currentPiggyBankIndex =
     Mathf.Clamp(piggyBank, 0, piggyBankTiers.Count - 1);
@@ -1275,11 +1474,13 @@ public class Upgrades : MonoBehaviour
         currentSoapIndex = Mathf.Clamp(soap, 0, soapTiers.Count - 1);
         currentGloveIndex = Mathf.Clamp(glove, 0, gloveTiers.Count - 1);
         currentSpongeIndex = Mathf.Clamp(sponge, 0, spongeTiers.Count - 1);
+        currentBubbleEffectIndex = Mathf.Clamp(bubbleEffect, 0, bubbleEffectTiers.Count - 1);
         radioPurchased = radioOwned;
 
         UpdateSoapMenuUI();
         UpdateGloveMenuUI();
         UpdateSpongeMenuUI();
+        UpdateBubbleEffectMenuUI();
         UpdateRadioMenuUI();
 
         if (radioPurchased)
@@ -1340,7 +1541,8 @@ public class Upgrades : MonoBehaviour
             || (spongeMenuPanel != null && spongeMenuPanel.activeSelf)
             || (radioMenuPanel != null && radioMenuPanel.activeSelf)
             || (radioControlPanel != null && radioControlPanel.activeSelf)
-            || (piggyBankMenuPanel != null && piggyBankMenuPanel.activeSelf);
+            || (piggyBankMenuPanel != null && piggyBankMenuPanel.activeSelf)
+            || (bubbleEffectMenuPanel != null && bubbleEffectMenuPanel.activeSelf);
     }
 
     private bool ClickedInsideOpenPanel(List<RaycastResult> results)
@@ -1373,6 +1575,9 @@ public class Upgrades : MonoBehaviour
             if (HitIsInsideRoot(hit, piggyBankMenuPanel, requireActive: true))
                 return true;
 
+            if (HitIsInsideRoot(hit, bubbleEffectMenuPanel, requireActive: true))
+                return true;
+
             if (HitIsInsideAdditionalClickRoot(hit))
                 return true;
         }
@@ -1398,6 +1603,9 @@ public class Upgrades : MonoBehaviour
             return true;
 
         if (PointerIsInsideRoot(piggyBankMenuPanel, requireActive: true))
+            return true;
+
+        if (PointerIsInsideRoot(bubbleEffectMenuPanel, requireActive: true))
             return true;
 
         if (additionalClickInsideRoots == null)
