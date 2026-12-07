@@ -25020,9 +25020,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1555438052}
-        m_TargetAssemblyTypeName: GuidedIntroManager, Assembly-CSharp
-        m_MethodName: ReportButtonClicked
+      - m_Target: {fileID: 1151283105}
+        m_TargetAssemblyTypeName: EmployeeManager, Assembly-CSharp
+        m_MethodName: OpenEmployeesPanel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
