@@ -462,7 +462,7 @@ public class EmployeeManager : MonoBehaviour
 
     private void TryPlayPurchaseSpin(EmployeeDefinition emp)
     {
-        if (emp == null || emp.firstPurchaseAnimationObjects == null) return;
+        if (emp == null || emp.disableSpinAnimation || emp.firstPurchaseAnimationObjects == null) return;
 
         for (int i = 0; i < emp.firstPurchaseAnimationObjects.Length; i++)
         {
