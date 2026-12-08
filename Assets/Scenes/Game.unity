@@ -41802,8 +41802,8 @@ MonoBehaviour:
   repeatSkillCheckMinSeconds: 4
   repeatSkillCheckMaxSeconds: 8
   turboJetRateMultiplier: 1.5
-  disableSkillChecksToggle: {fileID: 1363530535}
-  disableSkillChecks: 0
+  enableSkillChecksToggle: {fileID: 1363530535}
+  enableSkillChecks: 1
 --- !u!1 &1321874600
 GameObject:
   m_ObjectHideFlags: 0
@@ -45394,7 +45394,7 @@ MonoBehaviour:
     tier: 2
     pathIndex: 0
     displayName: 'TECHNIQUE: Turbo Jet Mode'
-    description: Holding click for 30 seconds triggers a skill check.Press Space
+    description: Holding click for long enough triggers a skill check. Press Space
       to complete the skill check. Success adds a burn effect that cleans twice as
       fast for 4 seconds.
     loreDescription: 
@@ -63040,7 +63040,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Disable Skillcheck
+  m_text: Skillchecks
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

@@ -94,7 +94,8 @@ public class SinkManager : MonoBehaviour
         }
 
         EnsureWashBasinSoakPopupNode();
-        UpdateDishwasherUpgradeDefinitions();
+        EnsureDishwasherThirdRackVisible();
+        EnsurePowerWasherTechniquePrerequisite();
         BuildLookup();
     }
 
@@ -124,44 +125,29 @@ public class SinkManager : MonoBehaviour
         });
     }
 
-    // Run against scene-serialized node lists as well as SeedDefaults().
-    // This changes dishwasher text/behavior without touching partner-authored Wash Basin nodes.
-    private void UpdateDishwasherUpgradeDefinitions()
+    // Retain the existing third-rack visibility migration without changing authored text.
+    private void EnsureDishwasherThirdRackVisible()
     {
         if (nodes == null) return;
         foreach (SinkNode node in nodes)
         {
-            if (node == null) continue;
-            switch (node.id)
-            {
-                case "dw_unlock":
-                    node.description = "Unlock a dishwasher with manual dish loading and a 90-second wash cycle.";
-                    break;
-                case "dw_amount1":
-                    node.displayName = "Top Rack";
-                    node.description = "Unlock a second, shallower dish-loading rack.";
-                    break;
-                case "dw_amount2":
-                    node.displayName = "Double Decker";
-                    node.description = "Unlock a third rack matching the Top Rack in size.";
-                    break;
-                case "dw_amount3":
-                    node.displayName = "Triple Decker";
-                    node.description = "Unlock a fourth rack matching the Top Rack in size.";
-                    node.hiddenFromMenu = false;
-                    break;
-                case "dw_technique":
-                    node.displayName = "TECHNIQUE: Dishpod";
-                    node.description = "Adds one Dishpod to each dirty pile. Fit it into a rack to multiply the profit from that cycle.";
-                    break;
-                case "dw_time1":
-                case "dw_time2":
-                    node.description = "Shorten the dishwasher cycle by 30 seconds.";
-                    break;
-                case "dw_time3":
-                    node.description = "Shorten the dishwasher cycle by 30 more seconds, to a minimum of 5 seconds.";
-                    break;
-            }
+            if (node != null && node.id == "dw_amount3")
+                node.hiddenFromMenu = false;
+        }
+    }
+
+    // Apply the additional prerequisite to existing scene-serialized trees as well.
+    private void EnsurePowerWasherTechniquePrerequisite()
+    {
+        foreach (SinkNode node in nodes)
+        {
+            if (node == null || node.id != "pw_technique" || node.branch != SinkType.PowerWasher)
+                continue;
+
+            if (node.requires == null)
+                node.requires = new List<string>();
+            if (!node.requires.Contains("pw_momentum1"))
+                node.requires.Add("pw_momentum1");
         }
     }
 
@@ -609,7 +595,7 @@ public class SinkManager : MonoBehaviour
             loreDescription = "",
             cost = 1800f,
             isTechnique = true,
-            requires = new List<string> { "pw_unlock" }
+            requires = new List<string> { "pw_unlock", "pw_momentum1" }
         });
 
         nodes.Add(new SinkNode

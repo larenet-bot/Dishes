@@ -2,6 +2,7 @@ using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Handles power-washer hold-to-clean behavior, persistent momentum between holds,
@@ -53,10 +54,11 @@ public class PowerWasherController : MonoBehaviour
     [Min(1f)]
     [Tooltip("Extra wash-rate factor after the first successful check. 1 keeps the normal maximum; 2 preserves the old double-speed bonus as a sustained reward.")]
     public float turboJetRateMultiplier = 1f;
-    [Tooltip("Optional checkbox. Checked means skill checks are disabled; normal momentum is unaffected.")]
-    public Toggle disableSkillChecksToggle;
+    [Tooltip("Optional checkbox. Checked means skill checks are enabled.")]
+    [FormerlySerializedAs("disableSkillChecksToggle")]
+    public Toggle enableSkillChecksToggle;
     [Tooltip("Initial setting and fallback if no checkbox is assigned.")]
-    public bool disableSkillChecks = false;
+    public bool enableSkillChecks = true;
 
     private float warmupSeconds;
     private float momentumBonus;
@@ -66,7 +68,6 @@ public class PowerWasherController : MonoBehaviour
     private bool isTurboJetSkillCheckActive;
     private bool turboJetMode;
     private bool turboJetStreakEstablished;
-    private SinkManager describedSinkManager;
 
     public void Initialize(DishClicker owner)
     {
@@ -87,10 +88,10 @@ public class PowerWasherController : MonoBehaviour
 
     private void OnEnable()
     {
-        if (disableSkillChecksToggle != null)
+        if (enableSkillChecksToggle != null)
         {
-            disableSkillChecksToggle.SetIsOnWithoutNotify(disableSkillChecks);
-            disableSkillChecksToggle.onValueChanged.AddListener(SetSkillChecksDisabled);
+            enableSkillChecksToggle.SetIsOnWithoutNotify(enableSkillChecks);
+            enableSkillChecksToggle.onValueChanged.AddListener(SetSkillChecksEnabled);
         }
     }
 
@@ -102,23 +103,29 @@ public class PowerWasherController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (disableSkillChecksToggle != null)
-            disableSkillChecksToggle.onValueChanged.RemoveListener(SetSkillChecksDisabled);
+        if (enableSkillChecksToggle != null)
+            enableSkillChecksToggle.onValueChanged.RemoveListener(SetSkillChecksEnabled);
         ResetHoldState();
         RefreshHUD(false, false, 0f);
     }
 
-    public void SetSkillChecksDisabled(bool disabled)
+    public void SetSkillChecksEnabled(bool enabled)
     {
-        if (disableSkillChecks != disabled)
+        if (enableSkillChecks != enabled)
         {
-            disableSkillChecks = disabled;
+            enableSkillChecks = enabled;
             // Opting out never destroys earned normal momentum. Opting back in
             // begins a fresh initial wait at full momentum.
             CancelTurboJet();
         }
-        if (disableSkillChecksToggle != null)
-            disableSkillChecksToggle.SetIsOnWithoutNotify(disabled);
+        if (enableSkillChecksToggle != null)
+            enableSkillChecksToggle.SetIsOnWithoutNotify(enabled);
+    }
+
+    // Compatibility for external callers using the old negative setter.
+    public void SetSkillChecksDisabled(bool disabled)
+    {
+        SetSkillChecksEnabled(!disabled);
     }
 
     public void OnDishAssigned(DishData data)
@@ -175,7 +182,7 @@ public class PowerWasherController : MonoBehaviour
             bool full = momentumBonus >= maxBonus;
             float fullDt = full ? Mathf.Max(0f, chargeDt - (maxBonus - previousBonus) / perSecondBonus) : 0f;
 
-            if (full && hasTechnique && !disableSkillChecks && powerWasherSkillCheckUI != null && powerWasherSkillCheckUI.enabled)
+            if (full && hasTechnique && enableSkillChecks && powerWasherSkillCheckUI != null && powerWasherSkillCheckUI.enabled)
                 UpdateTurboJet(fullDt, dt);
             else
                 CancelTurboJet();
@@ -271,7 +278,7 @@ public class PowerWasherController : MonoBehaviour
         isTurboJetSkillCheckActive = false;
         activeSkillCheckElapsed = 0f;
 
-        if (!IsWashingInputActive() || disableSkillChecks)
+        if (!IsWashingInputActive() || !enableSkillChecks)
         {
             CancelTurboJet();
             return;
@@ -303,7 +310,7 @@ public class PowerWasherController : MonoBehaviour
     private float GetMomentumMultiplier()
     {
         float multiplier = 1f + momentumBonus;
-        if (turboJetStreakEstablished && !disableSkillChecks)
+        if (turboJetStreakEstablished && enableSkillChecks)
             multiplier *= Mathf.Max(1f, turboJetRateMultiplier);
         return multiplier;
     }
@@ -344,8 +351,8 @@ public class PowerWasherController : MonoBehaviour
             if (momentumFill != null) SetVisible(momentumFill.gameObject, showMomentum);
             if (momentumMultiplierText != null) SetVisible(momentumMultiplierText.gameObject, showMomentum);
         }
-        if (disableSkillChecksToggle != null)
-            SetVisible(disableSkillChecksToggle.gameObject, showMomentum && showTechniqueToggle);
+        if (enableSkillChecksToggle != null)
+            SetVisible(enableSkillChecksToggle.gameObject, showMomentum && showTechniqueToggle);
 
         float fill = maxBonus > 0f ? Mathf.Clamp01(momentumBonus / maxBonus) : 0f;
         Color color = turboJetMode ? turboJetColor : Color.Lerp(emptyMomentumColor, fullMomentumColor, fill);
@@ -373,28 +380,6 @@ public class PowerWasherController : MonoBehaviour
     {
         if (sinkManager == null)
             sinkManager = SinkManager.Instance;
-        if (sinkManager == null || describedSinkManager == sinkManager)
-            return;
-
-        // Refresh only the four affected runtime node descriptions, including
-        // scene-serialized trees. Leave partner-authored SinkManager, prerequisites,
-        // IDs, costs, visuals, and all other branches untouched.
-        describedSinkManager = sinkManager;
-        SetNodeDescription("pw_momentum1", "Hold click for 3 seconds to build momentum at +5% per second, up to +25%. Releasing click slowly drains momentum.");
-        SetNodeDescription("pw_momentum2", "Momentum builds at +7% per second, up to +40%. Releasing click slowly drains momentum.");
-        SetNodeDescription("pw_momentum3", "Momentum builds at +10% per second, up to +50%. Releasing click slowly drains momentum.");
-        string techniqueDescription = "With a momentum upgrade, hold at full momentum to trigger Turbo Jet skill checks. Keep hitting checks to maintain the streak; missing one resets momentum. Disable checks to hold normal maximum momentum.";
-        if (turboJetRateMultiplier > 1f)
-            techniqueDescription += " Successful checks multiply wash speed by " +
-                turboJetRateMultiplier.ToString("0.0#", CultureInfo.InvariantCulture) + "x during the streak.";
-        SetNodeDescription(powerWasherTechniqueNodeId, techniqueDescription);
-    }
-
-    private void SetNodeDescription(string id, string description)
-    {
-        SinkManager.SinkNode node = sinkManager.GetNode(id);
-        if (node != null && node.branch == SinkManager.SinkType.PowerWasher)
-            node.description = description;
     }
 
     private bool IsPointerOverDishImage()
