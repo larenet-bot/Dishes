@@ -16,8 +16,6 @@ public class MainMenu : MonoBehaviour
 
     public void PlayGame()
     {
-        SceneManager.LoadScene(introSceneName);
-
         // Check if player has seen the intro before
         if (PlayerPrefs.GetInt("HasSeenIntro", 0) == 0)
         {

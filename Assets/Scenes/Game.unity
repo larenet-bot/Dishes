@@ -14997,7 +14997,6 @@ GameObject:
   - component: {fileID: 454462228}
   - component: {fileID: 454462227}
   - component: {fileID: 454462229}
-  - component: {fileID: 454462230}
   m_Layer: 0
   m_Name: SudsOnClick
   m_TagString: Untagged
@@ -15134,18 +15133,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &454462230
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 454462226}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a55d7670b8f0abf44a8d3f284847abd1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &456507904
 GameObject:
   m_ObjectHideFlags: 0

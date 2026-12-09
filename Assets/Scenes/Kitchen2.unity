@@ -16036,7 +16036,6 @@ GameObject:
   - component: {fileID: 454462228}
   - component: {fileID: 454462227}
   - component: {fileID: 454462229}
-  - component: {fileID: 454462230}
   m_Layer: 0
   m_Name: SudsOnClick
   m_TagString: Untagged
@@ -16173,18 +16172,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &454462230
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 454462226}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a55d7670b8f0abf44a8d3f284847abd1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &455690717
 GameObject:
   m_ObjectHideFlags: 0
@@ -19021,6 +19008,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraPanClamp2D
   cam: {fileID: 519420031}
   backgroundBounds: {fileID: 1615334958}
+  guidedIntroManager: {fileID: 0}
   panWithKeyboard: 1
   keyboardSpeed: 12
   panWithMouseDrag: 1
@@ -32844,11 +32832,18 @@ MonoBehaviour:
   sinkManager: {fileID: 1433253104}
   scoreManager: {fileID: 1535544642}
   dishClicker: {fileID: 1318212022}
+  loadMenu: {fileID: 0}
   timerRoot: {fileID: 1595481391}
   timerFill: {fileID: 850356340}
   timerText: {fileID: 1893607054}
   statusText: {fileID: 490914644}
   runWhilePaused: 1
+  dishpodProfitMultiplier: 1.25
+  completionDing: {fileID: 0}
+  rewardTextSpawner: {fileID: 0}
+  payoutWorldAnchor: {fileID: 0}
+  cursorRewardCanvas: {fileID: 0}
+  cursorRewardTextStyle: {fileID: 0}
 --- !u!1 &955534620
 GameObject:
   m_ObjectHideFlags: 0
@@ -38957,6 +38952,7 @@ MonoBehaviour:
   - employeeName: Helpful Critter
     description: A helpful critter who always dreamed he'd work at a resturant. Just
       not as a dishwasher.
+    disableSpinAnimation: 0
     baseCost: 15
     costMultiplier: 1.15
     dishesPerSecond: 0.2
@@ -38991,6 +38987,7 @@ MonoBehaviour:
     currentDebuff: 0
   - employeeName: Snowman
     description: They're made for this
+    disableSpinAnimation: 0
     baseCost: 100
     costMultiplier: 1.15
     dishesPerSecond: 0.4
@@ -39025,6 +39022,7 @@ MonoBehaviour:
     currentDebuff: 0
   - employeeName: Intern
     description: It's free labor
+    disableSpinAnimation: 0
     baseCost: 800
     costMultiplier: 1.15
     dishesPerSecond: 0.8
@@ -39059,6 +39057,7 @@ MonoBehaviour:
     currentDebuff: 0
   - employeeName: Clown
     description: They have a killer work ethic
+    disableSpinAnimation: 0
     baseCost: 3000
     costMultiplier: 1.15
     dishesPerSecond: 1.6
@@ -39093,6 +39092,7 @@ MonoBehaviour:
     currentDebuff: 0
   - employeeName: WASH-E
     description: A cleaning machine
+    disableSpinAnimation: 0
     baseCost: 12000
     costMultiplier: 1.15
     dishesPerSecond: 3.2
@@ -39127,6 +39127,7 @@ MonoBehaviour:
     currentDebuff: 0
   - employeeName: Car Washers
     description: Car washers owned by a respectable business owner
+    disableSpinAnimation: 0
     baseCost: 50000
     costMultiplier: 1.15
     dishesPerSecond: 6.4
@@ -39161,6 +39162,7 @@ MonoBehaviour:
     currentDebuff: 0
   - employeeName: Elephant
     description: They'll work for peanuts
+    disableSpinAnimation: 0
     baseCost: 150000
     costMultiplier: 1.15
     dishesPerSecond: 12.8
@@ -39195,6 +39197,7 @@ MonoBehaviour:
     currentDebuff: 0
   - employeeName: Alien
     description: Has 4th dimensional cleaning tools
+    disableSpinAnimation: 0
     baseCost: 400000
     costMultiplier: 1.15
     dishesPerSecond: 25.6
@@ -39229,6 +39232,7 @@ MonoBehaviour:
     currentDebuff: 0
   - employeeName: Firetruck
     description: It's time to get the city involved
+    disableSpinAnimation: 0
     baseCost: 900000
     costMultiplier: 1.15
     dishesPerSecond: 51.2
@@ -39263,12 +39267,14 @@ MonoBehaviour:
     currentUpgradeIndex: 0
     currentDebuff: 0
   employeeProfitInterval: 1
+  happyEmployeesSpinInterval: 0.6
   employeesPanel: {fileID: 789398971}
   helpWantedButton: {fileID: 751712707}
   closeButton: {fileID: 658681995}
   globalEmployeeProfitMultiplier: 1
   tooltipManager: {fileID: 0}
   tooltipRoot: {fileID: 764468234}
+  logEmployeeSfxPlayback: 1
 --- !u!4 &1151283106
 Transform:
   m_ObjectHideFlags: 0
@@ -42100,6 +42106,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   settingsMenu: {fileID: 863348881}
   menuSceneName: Menu
+  guidedIntroManager: {fileID: 0}
 --- !u!1 &1282778152
 GameObject:
   m_ObjectHideFlags: 0
@@ -42984,6 +42991,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   clicksRequired: 3
+  guidedIntroManager: {fileID: 0}
   dishVisual: {fileID: 1318212021}
   upgrades: {fileID: 0}
   sinkManager: {fileID: 1433253104}
@@ -43139,6 +43147,20 @@ MonoBehaviour:
   requirePointerOverDishImage: 1
   powerWasherSkillCheckUI: {fileID: 640209402}
   powerWasherTechniqueNodeId: pw_technique
+  momentumHUD: {fileID: 0}
+  momentumFill: {fileID: 0}
+  momentumMultiplierText: {fileID: 0}
+  emptyMomentumColor: {r: 0.25, g: 0.85, b: 0.25, a: 1}
+  fullMomentumColor: {r: 1, g: 0.55, b: 0.08, a: 1}
+  turboJetColor: {r: 1, g: 0.18, b: 0.18, a: 1}
+  momentumDecaySeconds: 10
+  firstSkillCheckMinSeconds: 10
+  firstSkillCheckMaxSeconds: 15
+  repeatSkillCheckMinSeconds: 4
+  repeatSkillCheckMaxSeconds: 8
+  turboJetRateMultiplier: 1
+  enableSkillChecksToggle: {fileID: 0}
+  enableSkillChecks: 1
 --- !u!1 &1326272855
 GameObject:
   m_ObjectHideFlags: 0
@@ -47381,268 +47403,340 @@ MonoBehaviour:
   - id: pw_unlock
     branch: 1
     tier: 1
+    pathIndex: 0
     displayName: The Power Wash
     description: Unlock the power washer sink. Hold left click to wash. While held,
       stages auto-complete at 2 stages per second.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 500
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 1
     requires: []
   - id: pw_rate1
     branch: 1
     tier: 2
+    pathIndex: 0
     displayName: Pressure Nozzle
     description: Increase stage completion rate by 15% while holding click.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 2000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - pw_unlock
   - id: pw_momentum1
     branch: 1
     tier: 2
+    pathIndex: 0
     displayName: Reinforced Hose
     description: Holding click for more than 3 seconds builds momentum, +5% per second,
       up to +25%.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 2000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - pw_unlock
   - id: pw_technique
     branch: 1
     tier: 2
+    pathIndex: 0
     displayName: 'TECHNIQUE: Turbo Jet Mode'
     description: Holding click for 30 seconds triggers a skill check. Success adds
       a burn effect that cleans twice as fast for 4 seconds.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 50000
     isTechnique: 1
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - pw_unlock
   - id: pw_rate2
     branch: 1
     tier: 3
+    pathIndex: 0
     displayName: Fire Hose
     description: Upgrade Pressure Nozzle. Hold wash rate becomes +20%.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 50000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - pw_rate1
   - id: pw_momentum2
     branch: 1
     tier: 3
+    pathIndex: 0
     displayName: Kevlar Lining
     description: Upgrade Reinforced Hose. Momentum becomes +7% per second, up to
       +40%.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 50000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - pw_momentum1
   - id: pw_rate3
     branch: 1
     tier: 4
+    pathIndex: 0
     displayName: Industrual Pump
     description: Upgrade Fire Hose. Hold wash rate becomes +25%.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 100000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - pw_rate2
   - id: pw_momentum3
     branch: 1
     tier: 4
+    pathIndex: 0
     displayName: A Tank's Barrel
     description: Upgrade Kevlar Lining. Momentum becomes +10% per second, up to +50%.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 100000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - pw_momentum2
   - id: wb_unlock
     branch: 2
     tier: 1
+    pathIndex: 0
     displayName: The Wash Basin
     description: Unlock the wash basin sink. Base manual dishes and all per-click
       dish upgrades are doubled.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 500
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 1
     requires: []
   - id: wb_hole1
     branch: 2
     tier: 2
+    pathIndex: 0
     displayName: Deeper Hole
     description: Increase basin depth. After manual washes, +2 dishes.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 2000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - wb_unlock
   - id: wb_chance1
     branch: 2
     tier: 2
+    pathIndex: 0
     displayName: Ambidextrous
     description: 'Chance to clean extra dishes: 40% for +1, 15% for +2, 5% for +3.'
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 2000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - wb_unlock
   - id: wb_technique
     branch: 2
     tier: 2
+    pathIndex: 0
     displayName: 'TECHNIQUE: Overnight Soak'
     description: Every 100 dishes cleaned, your next manual wash cleans double dishes.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 50000
     isTechnique: 1
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - wb_unlock
   - id: wb_hole2
     branch: 2
     tier: 3
+    pathIndex: 0
     displayName: An Even Deeper Hole
     description: Increase depth further. +2 more dishes.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 50000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - wb_hole1
   - id: wb_chance2
     branch: 2
     tier: 3
+    pathIndex: 0
     displayName: Hands and Feet
     description: 'Increases extra dish odds and cap: 50% +1, 25% +2, 10% +3, 5% +4.'
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 50000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - wb_chance1
   - id: wb_hole3
     branch: 2
     tier: 4
+    pathIndex: 0
     displayName: A Quarry
     description: Increase depth again. +2 more dishes.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 100000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - wb_hole2
   - id: wb_chance3
     branch: 2
     tier: 4
+    pathIndex: 0
     displayName: The Perfect Soaker
     description: 'Guarantees +1 extra dish. Improves odds for more: 25% +2, 10% +3,
       10% +4, 5% +5.'
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 100000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - wb_chance2
   - id: dw_unlock
     branch: 3
     tier: 1
+    pathIndex: 0
     displayName: The Dishwashing Machine
     description: Unlock the dishwasher sink. Adds a 5 minute rinse cycle. When complete,
       it auto-washes the amount of dishes your manual wash would do.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 500
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 1
     requires: []
   - id: dw_amount1
     branch: 3
     tier: 2
+    pathIndex: 0
     displayName: More Racks
     description: Increase dishes done per cycle by 50%.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 2000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - dw_unlock
   - id: dw_time1
     branch: 3
     tier: 2
+    pathIndex: 0
     displayName: Faster Cycle
     description: Decrease rinse cycle by 1 minute.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 2000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - dw_unlock
   - id: dw_technique
     branch: 3
     tier: 2
+    pathIndex: 0
     displayName: 'TECHNIQUE: Heat Dry Boost'
     description: Every 10th auto-wash yields double cash.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 50000
     isTechnique: 1
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - dw_unlock
   - id: dw_amount2
     branch: 3
     tier: 3
+    pathIndex: 0
     displayName: Efficient Placement
     description: Increase dishes done per cycle by 100%.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 50000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - dw_amount1
   - id: dw_time2
     branch: 3
     tier: 3
+    pathIndex: 0
     displayName: Increase Water Pressure
     description: Decrease rinse cycle by an additional minute.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 50000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - dw_time1
   - id: dw_amount3
     branch: 3
     tier: 4
+    pathIndex: 0
     displayName: XL Dishwasher
     description: Increase dishes done per cycle by 150%.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 100000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - dw_amount2
   - id: dw_time3
     branch: 3
     tier: 4
+    pathIndex: 0
     displayName: Turbo DishWasher
     description: Decrease rinse cycle by an additional minute.
     loreDescription: 
+    upgradeIcon: {fileID: 0}
     cost: 100000
     isTechnique: 0
+    hiddenFromMenu: 0
     unlocksSinkType: 0
     requires:
     - dw_time2
@@ -47667,6 +47761,7 @@ MonoBehaviour:
   sinkManager: {fileID: 1433253104}
   techniqueNodeId: wb_technique
   dishesPerSoak: 100
+  slotCanvas: {fileID: 0}
 --- !u!1 &1433545645
 GameObject:
   m_ObjectHideFlags: 0
@@ -60714,6 +60809,8 @@ MonoBehaviour:
     customCooldownSeconds: 0
     readyTextOverride: Ready
     notificationTarget: {fileID: 0}
+    hideUntilUnlocked: 0
+    requiredDishesToUnlock: 100
     wasCoolingDownLastFrame: 0
     originalButtonText: 
 --- !u!4 &1823512490
@@ -64416,6 +64513,7 @@ MonoBehaviour:
   trackListContent: {fileID: 0}
   trackRowTemplate: {fileID: 0}
   rebuildTrackRowsOnStart: 1
+  loopPlaylist: 1
   autoPlayOnAwake: 1
   requirePurchase: 1
 --- !u!114 &1934337362
@@ -66879,6 +66977,14 @@ MonoBehaviour:
   piggyBankCostText: {fileID: 1049714394}
   piggyBankUpgradeButton: {fileID: 1337075679}
   piggyBankCloseButton: {fileID: 346482354}
+  bubbleEffectTiers: []
+  bubbleEffectMenuPanel: {fileID: 0}
+  bubbleEffectNameText: {fileID: 0}
+  bubbleEffectDescText: {fileID: 0}
+  bubbleEffectCostText: {fileID: 0}
+  bubbleEffectUpgradeButton: {fileID: 0}
+  bubbleEffectCloseButton: {fileID: 0}
+  bubbleEffectButtonImage: {fileID: 0}
   piggyBankButtonImage: {fileID: 521488258}
   radioTiers:
   - tierName: Radio
@@ -67865,6 +67971,33 @@ MonoBehaviour:
   menuPanel: {fileID: 1764119591}
   closeButton: {fileID: 1317155202}
   backgroundOverlayButton: {fileID: 0}
+  sinkSelectionPanel: {fileID: 0}
+  upgradeTreePanel: {fileID: 0}
+  powerWasherChoice:
+    buyButton: {fileID: 0}
+    buyButtonText: {fileID: 0}
+    titleText: {fileID: 0}
+    descriptionText: {fileID: 0}
+    costText: {fileID: 0}
+    previewImage: {fileID: 0}
+    descriptionOverride: 
+  washBasinChoice:
+    buyButton: {fileID: 0}
+    buyButtonText: {fileID: 0}
+    titleText: {fileID: 0}
+    descriptionText: {fileID: 0}
+    costText: {fileID: 0}
+    previewImage: {fileID: 0}
+    descriptionOverride: 
+  dishwasherChoice:
+    buyButton: {fileID: 0}
+    buyButtonText: {fileID: 0}
+    titleText: {fileID: 0}
+    descriptionText: {fileID: 0}
+    costText: {fileID: 0}
+    previewImage: {fileID: 0}
+    descriptionOverride: 
+  selectionCloseButton: {fileID: 0}
   powerWasherTabButton: {fileID: 1664765244}
   washBasinTabButton: {fileID: 1148464290}
   dishwasherTabButton: {fileID: 455690718}
@@ -67872,6 +68005,8 @@ MonoBehaviour:
   nodeButtonContainer: {fileID: 2090138120}
   nodeButtonPrefab: {fileID: 976200621818072958, guid: 89117bfbfd14a024cab32619d56cb99d, type: 3}
   tierRowPrefab: {fileID: 5586006626084036543, guid: 87c708a61f2fa4a4cbef95e416ef33ac, type: 3}
+  useHorizontalPaths: 1
+  pathArrowPrefab: {fileID: 0}
   nodeNameText: {fileID: 2059396969}
   nodeDescText: {fileID: 1734522160}
   nodeLoreText: {fileID: 958188500}
@@ -69890,7 +70025,7 @@ PrefabInstance:
     - target: {fileID: 8628750436600265019, guid: fcf555f22d1b6b24b99494c5053111d4, type: 3}
       propertyPath: ambientLoopClip
       value: 
-      objectReference: {fileID: 8300000, guid: 7f9572d21982af248a60e3a30d8b284e, type: 3}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

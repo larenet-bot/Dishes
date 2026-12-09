@@ -50,7 +50,7 @@ public class AudioManager : MonoBehaviour
         }
         else if (instance != this)
         {
-            Debug.LogWarning(
+            Debug.Log(
                 $"[AudioManager] Destroying duplicate on '{gameObject.name}' " +
                 $"(ID={GetInstanceID()}); existing instance is on " +
                 $"'{instance.gameObject.name}' (ID={instance.GetInstanceID()}).",
