@@ -8936,9 +8936,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 542946269}
-        m_TargetAssemblyTypeName: RhythmMiniGameToggle, Assembly-CSharp
-        m_MethodName: ToggleMiniGame
+      - m_Target: {fileID: 1283580352}
+        m_TargetAssemblyTypeName: RhythmGameEndManager, Assembly-CSharp
+        m_MethodName: BackAndExit
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -40763,7 +40763,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rhythmMiniGame: {fileID: 2000261553}
   mainGameUI: {fileID: 125825043}
-  isOnCooldown: 0
+  cooldownManager: {fileID: 0}
   resultsPanel: {fileID: 1185630301}
   rankText: {fileID: 301786078}
   scoreText: {fileID: 269458966}

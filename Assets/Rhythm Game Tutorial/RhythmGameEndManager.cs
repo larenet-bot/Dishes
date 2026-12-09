@@ -11,7 +11,8 @@ public class RhythmGameEndManager : MonoBehaviour
 {
     public GameObject rhythmMiniGame;
     public GameObject mainGameUI;
-    public bool isOnCooldown = false;
+
+    [SerializeField] private CooldownManager cooldownManager;
 
     [Header("UI References")]
     public GameObject resultsPanel; // root panel to toggle
@@ -152,10 +153,29 @@ public class RhythmGameEndManager : MonoBehaviour
 
     public void ContinueAndExit()
     {
+        ExitMinigame();
+    }
+
+    public void BackAndExit()
+    {
+        ExitMinigame();
+    }
+
+    private void ExitMinigame()
+    {
         RestoreScaledTime();
         DishPileManager.Instance?.CompleteActiveCompletedDishAnimations();
+        ClearSpawnedNotes();
+        MiniScoreManager.ResetScore();
 
-        // Hide the results panel first.
+        if (cooldownManager == null)
+            cooldownManager = FindFirstObjectByType<CooldownManager>();
+
+        if (cooldownManager != null)
+            cooldownManager.StartCooldownFirst();
+        else
+            Debug.LogWarning("[RhythmGameEndManager] CooldownManager not found; no minigame cooldown was started.");
+
         if (resultsPanel != null)
             resultsPanel.SetActive(false);
 
@@ -202,21 +222,24 @@ public class RhythmGameEndManager : MonoBehaviour
             spawner.StartSpawning();
         }
 
-        StartCoroutine(MinigameCooldownRoutine());
-
-        Debug.Log("[RhythmGameEndManager] Continue pressed; returned to main game.");
+        Debug.Log("[RhythmGameEndManager] Exited minigame; returned to main game.");
     }
 
-
-    private IEnumerator MinigameCooldownRoutine()
+    private void ClearSpawnedNotes()
     {
-        isOnCooldown = true;
+        GameObject minigameRoot = rhythmMiniGame;
+        if (minigameRoot == null && toggleRef != null)
+            minigameRoot = toggleRef.rhythmMiniGame;
 
-        // however long you want the cooldown to be
-        float cooldownTime = 10f;
-        yield return new WaitForSecondsRealtime(cooldownTime);
+        NoteSpawner[] spawners = minigameRoot != null
+            ? minigameRoot.GetComponentsInChildren<NoteSpawner>(true)
+            : FindObjectsByType<NoteSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
-        isOnCooldown = false;
+        foreach (NoteSpawner spawner in spawners)
+        {
+            if (spawner != null)
+                spawner.StopAndClear();
+        }
     }
 
     // Hook this to a "Close" button on the results panel

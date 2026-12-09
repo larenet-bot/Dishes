@@ -142,6 +142,32 @@ public class NoteSpawner : MonoBehaviour
             Debug.Log($"[NoteSpawner] Audio scheduled at DSP {dspStart:0.000}. spawnLeadTime={spawnLeadTime:0.00}s timingOffset={timingOffset:0.000}s");
         }
     }
+
+    public void StopAndClear()
+    {
+        StopAllCoroutines();
+
+        if (musicSource != null)
+            musicSource.Stop();
+
+        if (countdownText != null)
+            countdownText.text = "";
+
+        Note[] spawnedNotes = GetComponentsInChildren<Note>(true);
+        foreach (Note note in spawnedNotes)
+        {
+            if (note == null)
+                continue;
+
+            note.wasHit = true;
+            Destroy(note.gameObject);
+        }
+
+        NoteRegistry.ClearAll();
+        globalSongStartDspTime = -1.0;
+        LastChartNoteCount = 0;
+    }
+
     private IEnumerator StartSongWithCountdown()
     {
         // validation (moved from StartSpawning)
