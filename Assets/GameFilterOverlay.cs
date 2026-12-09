@@ -213,6 +213,7 @@ public class GameFilterOverlay : MonoBehaviour
     private float nextSpriteRendererLensRefreshTime;
     private int cachedScreenWidth;
     private int cachedScreenHeight;
+    private int inspectorRefreshPending;
 
     private FilterSettings Active
     {
@@ -236,6 +237,8 @@ public class GameFilterOverlay : MonoBehaviour
         }
 
         Instance = this;
+        // Awake performs the initial refresh; only later Inspector changes need queuing.
+        System.Threading.Interlocked.Exchange(ref inspectorRefreshPending, 0);
         CacheComponents();
         SetupCanvas();
         BuildGeneratedUIIfNeeded();
@@ -263,6 +266,13 @@ public class GameFilterOverlay : MonoBehaviour
     }
 
     private void OnValidate()
+    {
+        // Validation can run during loading or outside the main thread.
+        // Defer all Unity object, material and hierarchy work to Update.
+        System.Threading.Interlocked.Exchange(ref inspectorRefreshPending, 1);
+    }
+
+    private void RefreshInspectorChanges()
     {
         CacheComponents();
         SetupCanvas();
@@ -298,6 +308,12 @@ public class GameFilterOverlay : MonoBehaviour
 
     private void Update()
     {
+        // Apply live Inspector changes even when the filter is disabled.
+        if (Instance == this && System.Threading.Interlocked.Exchange(ref inspectorRefreshPending, 0) != 0)
+        {
+            RefreshInspectorChanges();
+        }
+
         if (!filterEnabled)
         {
             return;

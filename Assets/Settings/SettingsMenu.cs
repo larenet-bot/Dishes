@@ -40,15 +40,9 @@ public class SettingsMenu : MonoBehaviour
 
     private void Awake()
     {
-        // Ensure a single persistent SettingsMenu instance; destroy duplicates.
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
+        // Each scene owns its OptionsMenu UI and scene-specific references.
+        // Preferences persist separately through PlayerPrefs and AudioSettingsPersist.
         Instance = this;
-        DontDestroyOnLoad(gameObject);
     }
 
     private void OnDestroy()

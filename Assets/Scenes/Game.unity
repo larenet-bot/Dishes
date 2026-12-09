@@ -66831,7 +66831,7 @@ PrefabInstance:
     - target: {fileID: 8628750436600265019, guid: fcf555f22d1b6b24b99494c5053111d4, type: 3}
       propertyPath: ambientLoopClip
       value: 
-      objectReference: {fileID: 8300000, guid: 7f9572d21982af248a60e3a30d8b284e, type: 3}
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 5581202375062290076, guid: fcf555f22d1b6b24b99494c5053111d4, type: 3}
     m_RemovedGameObjects: []
