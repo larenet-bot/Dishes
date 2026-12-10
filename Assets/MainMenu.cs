@@ -23,12 +23,12 @@ public class MainMenu : MonoBehaviour
             PlayerPrefs.SetInt("HasSeenIntro", 1);
             PlayerPrefs.Save();
 
-            SceneManager.LoadScene(introSceneName);
+            SceneTransitionManager.LoadScene(introSceneName);
         }
         else
         {
             // Skip straight to the main game
-            SceneManager.LoadScene(mainGameSceneName);
+            SceneTransitionManager.LoadScene(mainGameSceneName);
         }
     }
 
@@ -52,7 +52,7 @@ public class MainMenu : MonoBehaviour
 
         pendingDevScene = System.IO.Path.GetFileNameWithoutExtension(mainGameSceneName);
         SceneManager.sceneLoaded += OnDevSceneLoaded;
-        SceneManager.LoadScene(mainGameSceneName);
+        SceneTransitionManager.LoadScene(mainGameSceneName);
 #else
         Debug.LogWarning("[MainMenu] Dev skip is available only in the Editor or Development Builds.");
 #endif

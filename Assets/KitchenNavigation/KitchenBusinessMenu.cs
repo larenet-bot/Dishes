@@ -625,7 +625,7 @@ public class KitchenBusinessMenu : MonoBehaviour
 
         if (!string.IsNullOrEmpty(kitchen.kitchenSceneName))
         {
-            SceneManager.LoadScene(kitchen.kitchenSceneName);
+            SceneTransitionManager.LoadScene(kitchen.kitchenSceneName);
         }
     }
 
@@ -650,13 +650,13 @@ public class KitchenBusinessMenu : MonoBehaviour
         if (shouldPlayDiscoveryCutscene)
         {
             KitchenBusinessProgress.MarkDiscoveryCutsceneSeen(kitchen.kitchenId);
-            SceneManager.LoadScene(kitchen.discoveryCutsceneSceneName);
+            SceneTransitionManager.LoadScene(kitchen.discoveryCutsceneSceneName);
             return;
         }
 
         if (!string.IsNullOrEmpty(kitchen.kitchenSceneName))
         {
-            SceneManager.LoadScene(kitchen.kitchenSceneName);
+            SceneTransitionManager.LoadScene(kitchen.kitchenSceneName);
         }
     }
 }

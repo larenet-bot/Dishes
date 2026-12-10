@@ -216,7 +216,7 @@ public class LoanManager : MonoBehaviour
 
         if (tier.loadSceneOnPay && !string.IsNullOrEmpty(tier.sceneName))
         {
-            SceneManager.LoadScene(tier.sceneName);
+            SceneTransitionManager.LoadScene(tier.sceneName);
             return;
         }
 

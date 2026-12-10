@@ -308,7 +308,7 @@ public class CutsceneManager : MonoBehaviour
             yield return StartCoroutine(AudioManager.instance.FadeOutMusic(0.5f));
         }
 
-        SceneManager.LoadScene(nextSceneName);
+        SceneTransitionManager.LoadScene(nextSceneName);
     }
 
     // Helpers (support either CutsceneData or legacy arrays)

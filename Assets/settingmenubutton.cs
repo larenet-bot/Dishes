@@ -37,6 +37,6 @@ public class InGameSettingsButton : MonoBehaviour
             return;
         }
 
-        SceneManager.LoadScene(menuSceneName);
+        SceneTransitionManager.LoadScene(menuSceneName);
     }
 }

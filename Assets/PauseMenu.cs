@@ -214,7 +214,7 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        StartCoroutine(LoadMenuAsync());
+        SceneTransitionManager.LoadScene(menuSceneName);
     }
 
     public void QuitGame()
@@ -229,17 +229,4 @@ public class PauseMenu : MonoBehaviour
         Application.Quit();
     }
 
-    private IEnumerator LoadMenuAsync()
-    {
-        var asyncOp = SceneManager.LoadSceneAsync(menuSceneName);
-
-        if (asyncOp == null)
-        {
-            Debug.LogError($"PauseMenu.LoadMenu: Scene '{menuSceneName}' not found. Make sure it is added to Build Settings.");
-            yield break;
-        }
-
-        while (!asyncOp.isDone)
-            yield return null;
-    }
 }
