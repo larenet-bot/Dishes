@@ -298,7 +298,7 @@ public class Upgrades : MonoBehaviour
         CloseGloveMenu();
         CloseSpongeMenu();
         CloseRadioMenu();
-        CloseRadioControlPanel();
+        //CloseRadioControlPanel();
         ClosePiggyBankMenu();
         CloseBubbleEffectMenu();
     }
