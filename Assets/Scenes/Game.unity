@@ -45595,9 +45595,9 @@ MonoBehaviour:
     tier: 2
     pathIndex: 0
     displayName: 'TECHNIQUE: Turbo Jet Mode'
-    description: Holding click for long enough triggers a skill check. Press Space
-      to complete the skill check. Success adds a burn effect that cleans twice as
-      fast for 4 seconds.
+    description: Hold maximum momentum to trigger skill checks. Successful skill
+      checks maintain an additional 50% washing speed bonus. Missing a skill check
+      resets momentum.
     loreDescription: 
     upgradeIcon: {fileID: 0}
     cost: 50000
@@ -45639,7 +45639,7 @@ MonoBehaviour:
     branch: 1
     tier: 4
     pathIndex: 0
-    displayName: Industrual Pump
+    displayName: Industrial Pump
     description: Upgrade Fire Hose. Hold wash rate becomes +25%.
     loreDescription: 
     upgradeIcon: {fileID: 0}
@@ -45781,8 +45781,8 @@ MonoBehaviour:
     tier: 1
     pathIndex: 0
     displayName: The Dishwashing Machine
-    description: Unlock the dishwasher sink. Adds a 5 minute rinse cycle. When complete,
-      it auto-washes the amount of dishes your manual wash would do.
+    description: Load dishes into the dishwasher to wash them in 90-second cycles
+      while continuing to wash dishes by hand.
     loreDescription: 
     upgradeIcon: {fileID: 0}
     cost: 500
@@ -45794,8 +45794,8 @@ MonoBehaviour:
     branch: 3
     tier: 2
     pathIndex: 0
-    displayName: More Racks
-    description: Increase dishes done per cycle by 50%.
+    displayName: Top Rack
+    description: Unlocks a second rack.
     loreDescription: 
     upgradeIcon: {fileID: 0}
     cost: 2000
@@ -45809,7 +45809,7 @@ MonoBehaviour:
     tier: 2
     pathIndex: 0
     displayName: Faster Cycle
-    description: Decrease rinse cycle by 1 minute.
+    description: Reduces cycle time from 90 to 60 seconds.
     loreDescription: 
     upgradeIcon: {fileID: 0}
     cost: 2000
@@ -45822,8 +45822,9 @@ MonoBehaviour:
     branch: 3
     tier: 2
     pathIndex: 0
-    displayName: 'TECHNIQUE: Heat Dry Boost'
-    description: Every 10th auto-wash yields double cash.
+    displayName: 'TECHNIQUE: Dishpod'
+    description: Unlocks Dishpods. Include a Dishpod in your load to increase cycle
+      profit by 25%.
     loreDescription: 
     upgradeIcon: {fileID: 0}
     cost: 50000
@@ -45836,8 +45837,8 @@ MonoBehaviour:
     branch: 3
     tier: 3
     pathIndex: 0
-    displayName: Efficient Placement
-    description: Increase dishes done per cycle by 100%.
+    displayName: Double Decker
+    description: Unlocks a third rack.
     loreDescription: 
     upgradeIcon: {fileID: 0}
     cost: 50000
@@ -45851,7 +45852,7 @@ MonoBehaviour:
     tier: 3
     pathIndex: 0
     displayName: Increase Water Pressure
-    description: Decrease rinse cycle by an additional minute.
+    description: Reduces cycle time from 60 to 30 seconds.
     loreDescription: 
     upgradeIcon: {fileID: 0}
     cost: 50000
@@ -45864,8 +45865,8 @@ MonoBehaviour:
     branch: 3
     tier: 4
     pathIndex: 0
-    displayName: XL Dishwasher
-    description: Increase dishes done per cycle by 150%.
+    displayName: Triple Decker
+    description: Unlocks a fourth rack.
     loreDescription: 
     upgradeIcon: {fileID: 0}
     cost: 100000
@@ -45879,7 +45880,7 @@ MonoBehaviour:
     tier: 4
     pathIndex: 0
     displayName: Turbo DishWasher
-    description: Decrease rinse cycle by an additional minute.
+    description: Reduces cycle time from 30 to 5 seconds.
     loreDescription: 
     upgradeIcon: {fileID: 0}
     cost: 100000
@@ -64430,35 +64431,35 @@ MonoBehaviour:
     requiredDishes: 1
   - tierName: Ceramic Piggy Bank
     description: A sturdier piggy bank.
-    loreDescription: Allows 2 hours of offline earnings.
+    loreDescription: Allows 4 hours of offline earnings.
     cost: 150
     value: 7200
     icon: {fileID: 0}
     requiredDishes: 100
   - tierName: Golden Piggy Bank
     description: A luxurious piggy bank.Allows 4 hours of offline earnings.
-    loreDescription: Allows 4 hours of offline earnings.
+    loreDescription: Allows 8 hours of offline earnings.
     cost: 1500
     value: 14400
     icon: {fileID: 0}
     requiredDishes: 500
   - tierName: Large Piggy Bank
     description: A luxurious piggy bank.Allows 4 hours of offline earnings.
-    loreDescription: Allows 6 hours of offline earnings.
+    loreDescription: Allows 8 hours of offline earnings.
     cost: 30000
     value: 28800
     icon: {fileID: 0}
     requiredDishes: 2000
   - tierName: Larger Piggy Bank
     description: A luxurious piggy bank.Allows 4 hours of offline earnings.
-    loreDescription: Allows 8 hours of offline earnings.
+    loreDescription: Allows 16 hours of offline earnings.
     cost: 60000
     value: 57600
     icon: {fileID: 0}
     requiredDishes: 4000
   - tierName: Largest Piggy Bank
     description: A luxurious piggy bank.Allows 4 hours of offline earnings.
-    loreDescription: Allows 12 hours of offline earnings.
+    loreDescription: Allows 16 hours of offline earnings.
     cost: 100000
     value: 57600
     icon: {fileID: 0}
@@ -64471,28 +64472,28 @@ MonoBehaviour:
   piggyBankCloseButton: {fileID: 1435630435}
   bubbleEffectTiers:
   - tierName: Unlock Bubbles
-    description: 
+    description: Bubbles give INSTANT CASH
     loreDescription: 
     cost: 100
     requiredDishes: 0
     effectToUnlock: 0
     icon: {fileID: 0}
   - tierName: Unlock instant wash
-    description: 
+    description: Unlocks Instant Wash
     loreDescription: 
     cost: 1000
     requiredDishes: 0
     effectToUnlock: 1
     icon: {fileID: 0}
   - tierName: Unlock Happy employees
-    description: 
+    description: Unlocks Happy Employees
     loreDescription: 
     cost: 2000
     requiredDishes: 0
     effectToUnlock: 2
     icon: {fileID: 0}
   - tierName: Unlock Well Motivated Bubbles
-    description: 
+    description: Unlocks Well Motivated
     loreDescription: 
     cost: 5000
     requiredDishes: 0
@@ -64530,19 +64531,19 @@ MonoBehaviour:
     multiplier: 1
     icon: {fileID: 21300000, guid: e5fcbf4fcfe914f4abf16c2582536382, type: 3}
   - tierName: Bar Soap
-    description: Affects ALL DPS. Currently has no affect
+    description: Increases ALL DPS by 50%
     loreDescription: Cheap Bar Soap that barely cleans
     cost: 10000
     multiplier: 1.5
     icon: {fileID: 21300000, guid: 277ede34a3c8ab34ea0e0215e3e4bc13, type: 3}
   - tierName: Dish Soap
-    description: Increases ALL DPS by 50%
+    description: Further Increases ALL DPS by 50%
     loreDescription: Plain Dish Soap
     cost: 100000
     multiplier: 1.5
     icon: {fileID: -7309660979087376691, guid: d010a97ad69e230489a057250235478b, type: 3}
   - tierName: Premium Soap
-    description: Increases ALL DPS by 50%
+    description: Further Increases ALL DPS by 50%
     loreDescription: Can clean a duck really well
     cost: 1000000
     multiplier: 1.5
