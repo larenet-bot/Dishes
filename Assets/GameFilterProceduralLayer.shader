@@ -11,6 +11,11 @@ Shader "Hidden/IncrementalDishes/GameFilterProceduralLayer"
         _Speed ("Speed", Range(0,4)) = 1
         _Intensity ("Intensity", Range(0,3)) = 1
         _Direction ("Direction", Vector) = (1,0,0,0)
+        [HideInInspector] _CachedOverlay ("Cached Overlay", 2D) = "white" {}
+        [HideInInspector] _UseCachedOverlay ("Use Cached Overlay", Float) = 0
+        [HideInInspector] _BakeOverlay ("Bake Overlay", Float) = 0
+        [HideInInspector] _SrcBlend ("Source Blend", Float) = 5
+        [HideInInspector] _DstBlend ("Destination Blend", Float) = 10
     }
 
     SubShader
@@ -28,13 +33,14 @@ Shader "Hidden/IncrementalDishes/GameFilterProceduralLayer"
         Lighting Off
         ZWrite Off
         ZTest Always
-        Blend SrcAlpha OneMinusSrcAlpha
+        Blend [_SrcBlend] [_DstBlend]
 
         Pass
         {
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 3.0
             #include "UnityCG.cginc"
 
             struct appdata
@@ -60,6 +66,9 @@ Shader "Hidden/IncrementalDishes/GameFilterProceduralLayer"
             float _Speed;
             float _Intensity;
             float4 _Direction;
+            sampler2D _CachedOverlay;
+            float _UseCachedOverlay;
+            float _BakeOverlay;
 
             v2f vert(appdata v)
             {
@@ -107,6 +116,15 @@ Shader "Hidden/IncrementalDishes/GameFilterProceduralLayer"
 
             float softBlob(float2 uv, float2 center, float radius, float warp, float seed)
             {
+                // Five FBM amplitudes sum to about 1.0021. The maximum
+                // radial displacement is less than 0.72 * warp * 0.075.
+                // Outside this expanded radius the original blob is exactly zero.
+                float reach = radius + 0.75 * abs(warp) * 0.075;
+                float2 delta = uv - center;
+                UNITY_BRANCH
+                if (dot(delta, delta) > reach * reach)
+                    return 0.0;
+
                 float n = fbm(uv * (4.0 + warp * 4.5) + seed);
                 float2 warped = uv + float2(n - 0.5, fbm(uv * 5.7 + seed * 1.91) - 0.5) * warp * 0.075;
                 float d = distance(warped, center);
@@ -130,8 +148,13 @@ Shader "Hidden/IncrementalDishes/GameFilterProceduralLayer"
                     center += float2(sin(t * 0.17 + i) * 0.012, cos(t * 0.13 + i * 1.7) * 0.012);
                     float radius = lerp(0.13, 0.34, hash11(i * 11.2));
                     float b = softBlob(uv, center, radius, 1.6, i * 2.7);
-                    b *= lerp(0.55, 1.0, fbm(uv * 12.0 + i));
-                    a = max(a, b);
+                    // Do not calculate surface noise for an invisible blob.
+                    UNITY_BRANCH
+                    if (b > 0.0)
+                    {
+                        b *= lerp(0.55, 1.0, fbm(uv * 12.0 + i));
+                        a = max(a, b);
+                    }
                 }
 
                 float cornerMask = max(max(1.0 - smoothstep(0.03, 0.46, distance(uv, float2(0,0))),
@@ -208,6 +231,10 @@ Shader "Hidden/IncrementalDishes/GameFilterProceduralLayer"
                     float fadeIn = smoothstep(0.02, 0.26, life);
                     float fadeOut = 1.0 - smoothstep(0.64, 0.98, life);
                     float fade = fadeIn * fadeOut;
+                    // An invisible cloud makes no contribution at any pixel.
+                    UNITY_BRANCH
+                    if (fade <= 0.0)
+                        continue;
 
                     float startX = lerp(1.08, 1.42, hash11(seed + 6.1));
                     float endX = lerp(-0.42, -0.08, hash11(seed + 9.2));
@@ -353,12 +380,30 @@ Shader "Hidden/IncrementalDishes/GameFilterProceduralLayer"
 
             fixed4 frag(v2f i) : SV_Target
             {
+                // Graphics.Blit has no UI vertex tint; the cache stores the
+                // original straight-alpha effect, not its blend with the scene.
+                float vertexAlpha = _BakeOverlay > 0.5 ? 1.0 : i.color.a;
+                UNITY_BRANCH
+                if (_Alpha <= 0.0 || vertexAlpha <= 0.0)
+                    return fixed4(0, 0, 0, 0);
+
+                // The heavy modes are normally baked at reduced resolution.
+                // Their full-size UI pass needs only one bilinear texture sample.
+                UNITY_BRANCH
+                if (_UseCachedOverlay > 0.5)
+                {
+                    fixed4 cached = tex2D(_CachedOverlay, i.uv);
+                    cached.a *= vertexAlpha;
+                    return cached;
+                }
+
                 float2 uv = i.uv;
                 uv = (uv - 0.5) * _Scale + 0.5;
 
                 fixed3 color = _ColorA.rgb;
                 float alpha = 0.0;
 
+                UNITY_BRANCH
                 if (_Mode > 0.5 && _Mode < 1.5)
                 {
                     alpha = cornerBlobField(uv, color);
@@ -388,7 +433,7 @@ Shader "Hidden/IncrementalDishes/GameFilterProceduralLayer"
                     alpha = fixedTriColorNeonGlow(uv, color);
                 }
 
-                alpha = saturate(alpha * _Alpha) * i.color.a;
+                alpha = saturate(alpha * _Alpha) * vertexAlpha;
                 return fixed4(color, alpha);
             }
             ENDCG

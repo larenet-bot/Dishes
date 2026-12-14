@@ -58,7 +58,7 @@ Shader "Hidden/IncrementalDishes/GameFilterUIElementLens"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 2.0
+            #pragma target 3.0
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
 
@@ -114,20 +114,26 @@ Shader "Hidden/IncrementalDishes/GameFilterUIElementLens"
 
             fixed4 ApplyLens(fixed4 baseCol, float2 uv)
             {
-                float2 px = _MainTex_TexelSize.xy * lerp(0.0, 13.0, _BlurStrength);
-                fixed4 blurCol = baseCol * 0.28;
-                blurCol += tex2D(_MainTex, uv + float2( px.x, 0)) * 0.11;
-                blurCol += tex2D(_MainTex, uv + float2(-px.x, 0)) * 0.11;
-                blurCol += tex2D(_MainTex, uv + float2(0,  px.y)) * 0.11;
-                blurCol += tex2D(_MainTex, uv + float2(0, -px.y)) * 0.11;
-                blurCol += tex2D(_MainTex, uv + float2( px.x,  px.y)) * 0.07;
-                blurCol += tex2D(_MainTex, uv + float2(-px.x,  px.y)) * 0.07;
-                blurCol += tex2D(_MainTex, uv + float2( px.x, -px.y)) * 0.07;
-                blurCol += tex2D(_MainTex, uv + float2(-px.x, -px.y)) * 0.07;
-                blurCol += tex2D(_MainTex, uv + float2( px.x * 2.0, 0)) * 0.035;
-                blurCol += tex2D(_MainTex, uv + float2(-px.x * 2.0, 0)) * 0.035;
-                blurCol += tex2D(_MainTex, uv + float2(0, px.y * 2.0)) * 0.035;
-                blurCol += tex2D(_MainTex, uv + float2(0, -px.y * 2.0)) * 0.035;
+                // No neighboring samples are needed for color-only presets.
+                fixed4 blurCol = baseCol;
+                UNITY_BRANCH
+                if (_BlurStrength > 0.0 || _GlowStrength > 0.0)
+                {
+                    float2 px = _MainTex_TexelSize.xy * lerp(0.0, 13.0, _BlurStrength);
+                    blurCol = baseCol * 0.28;
+                    blurCol += tex2D(_MainTex, uv + float2( px.x, 0)) * 0.11;
+                    blurCol += tex2D(_MainTex, uv + float2(-px.x, 0)) * 0.11;
+                    blurCol += tex2D(_MainTex, uv + float2(0,  px.y)) * 0.11;
+                    blurCol += tex2D(_MainTex, uv + float2(0, -px.y)) * 0.11;
+                    blurCol += tex2D(_MainTex, uv + float2( px.x,  px.y)) * 0.07;
+                    blurCol += tex2D(_MainTex, uv + float2(-px.x,  px.y)) * 0.07;
+                    blurCol += tex2D(_MainTex, uv + float2( px.x, -px.y)) * 0.07;
+                    blurCol += tex2D(_MainTex, uv + float2(-px.x, -px.y)) * 0.07;
+                    blurCol += tex2D(_MainTex, uv + float2( px.x * 2.0, 0)) * 0.035;
+                    blurCol += tex2D(_MainTex, uv + float2(-px.x * 2.0, 0)) * 0.035;
+                    blurCol += tex2D(_MainTex, uv + float2(0, px.y * 2.0)) * 0.035;
+                    blurCol += tex2D(_MainTex, uv + float2(0, -px.y * 2.0)) * 0.035;
+                }
 
                 fixed4 col = lerp(baseCol, blurCol, _BlurStrength);
                 float originalAlpha = col.a;
