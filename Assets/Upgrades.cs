@@ -297,8 +297,7 @@ public class Upgrades : MonoBehaviour
         CloseSoapMenu();
         CloseGloveMenu();
         CloseSpongeMenu();
-        CloseRadioMenu();
-        CloseRadioControlPanel();
+        CloseRadioPanelsOnOutsideClick();
         ClosePiggyBankMenu();
         CloseBubbleEffectMenu();
     }
@@ -625,8 +624,7 @@ public class Upgrades : MonoBehaviour
                 CloseSoapMenu();
                 CloseGloveMenu();
                 CloseSpongeMenu();
-                CloseRadioMenu();
-                CloseRadioControlPanel();
+                CloseRadioPanelsOnOutsideClick();
                 ClosePiggyBankMenu();
                 CloseBubbleEffectMenu();
             });
@@ -1532,6 +1530,17 @@ public class Upgrades : MonoBehaviour
         {
             Debug.LogWarning($"[Upgrades] Failed to apply sponge refs: {ex.Message}");
         }
+    }
+
+    private void CloseRadioPanelsOnOutsideClick()
+    {
+        MenuManager manager = MenuManager.Instance;
+
+        if (manager == null || manager.AllowsOutsideClickClose(radioMenuPanel))
+            CloseRadioMenu();
+
+        if (manager == null || manager.AllowsOutsideClickClose(radioControlPanel))
+            CloseRadioControlPanel();
     }
 
     private bool AnyUpgradePanelOpen()

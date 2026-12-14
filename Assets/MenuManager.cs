@@ -196,6 +196,14 @@ public class MenuManager : MonoBehaviour
         }
     }
 
+    // Lets legacy menu controllers honor the same outside-click policy.
+    // Unregistered roots retain their existing local behavior.
+    public bool AllowsOutsideClickClose(GameObject menuRoot)
+    {
+        ManagedMenu menu = FindMenuByRoot(menuRoot);
+        return menu == null || (handleOutsideClick && menu.closeOnOutsideClick);
+    }
+
     public bool HasOpenManagedMenu()
     {
         return GetActiveOpenMenu() != null;
