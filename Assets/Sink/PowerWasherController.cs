@@ -46,6 +46,11 @@ public class PowerWasherController : MonoBehaviour
     [Tooltip("Seconds for a full meter to drain when not washing.")]
     public float momentumDecaySeconds = 10f;
 
+    [Header("Reward Text")]
+    [Range(0.05f, 1f)]
+    [Tooltip("Lifetime multiplier for dish rewards earned by the power washer at full momentum. 1 keeps the normal lifetime; 0.35 uses 35%. Upward speed is unchanged.")]
+    public float fullMomentumRewardTextLifetimeMultiplier = 0.35f;
+
     [Header("Turbo Jet Timing")]
     [Min(0.1f)] public float firstSkillCheckMinSeconds = 10f;
     [Min(0.1f)] public float firstSkillCheckMaxSeconds = 15f;
@@ -197,7 +202,11 @@ public class PowerWasherController : MonoBehaviour
             {
                 int whole = Mathf.FloorToInt(holdStageUnits);
                 holdStageUnits -= whole;
-                dishClicker.ApplyStageUnitsFromPowerWasher(whole);
+                // Read the current charge after Turbo Jet processing, which can reset momentum.
+                float rewardTextLifetimeMultiplier = hasMomentum && maxBonus > 0f && momentumBonus >= maxBonus
+                    ? Mathf.Clamp(fullMomentumRewardTextLifetimeMultiplier, 0.05f, 1f)
+                    : 1f;
+                dishClicker.ApplyStageUnitsFromPowerWasher(whole, rewardTextLifetimeMultiplier);
             }
         }
         else

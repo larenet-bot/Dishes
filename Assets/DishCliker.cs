@@ -168,6 +168,11 @@ public class DishClicker : MonoBehaviour
     /// </summary>
     public void ApplyStageUnitsFromPowerWasher(int stageUnits)
     {
+        ApplyStageUnitsFromPowerWasher(stageUnits, 1f);
+    }
+
+    public void ApplyStageUnitsFromPowerWasher(int stageUnits, float rewardTextLifetimeMultiplier)
+    {
         if (currentDish == null || stageUnits <= 0)
             return;
 
@@ -176,7 +181,7 @@ public class DishClicker : MonoBehaviour
         while (stageUnits > 0 && currentDish != null)
         {
             stageUnits--;
-            AdvanceDishProgress(stagesPerClick, burstBubbles: true, isManualCompletion: true, spawnRewardAtDish: false);
+            AdvanceDishProgress(stagesPerClick, burstBubbles: true, isManualCompletion: true, spawnRewardAtDish: false, rewardTextLifetimeMultiplier: rewardTextLifetimeMultiplier);
         }
     }
 
@@ -184,7 +189,7 @@ public class DishClicker : MonoBehaviour
 
     #region Dish Completion and Reward Calculation
 
-    private void AdvanceDishProgress(int stagesToAdd, bool burstBubbles, bool isManualCompletion, bool spawnRewardAtDish)
+    private void AdvanceDishProgress(int stagesToAdd, bool burstBubbles, bool isManualCompletion, bool spawnRewardAtDish, float rewardTextLifetimeMultiplier = 1f)
     {
         if (currentDish == null)
         {
@@ -201,7 +206,7 @@ public class DishClicker : MonoBehaviour
         if (finalStageIndex <= 0)
         {
             dishVisual?.SetStage(0);
-            CompleteDishInternal(isManualCompletion, spawnRewardAtDish);
+            CompleteDishInternal(isManualCompletion, spawnRewardAtDish, rewardTextLifetimeMultiplier);
             return;
         }
 
@@ -215,7 +220,7 @@ public class DishClicker : MonoBehaviour
 
         if (currentClicks >= finalStageIndex)
         {
-            CompleteDishInternal(isManualCompletion, spawnRewardAtDish);
+            CompleteDishInternal(isManualCompletion, spawnRewardAtDish, rewardTextLifetimeMultiplier);
         }
     }
 
@@ -224,7 +229,7 @@ public class DishClicker : MonoBehaviour
         CompleteDishInternal(isManual: true, spawnRewardAtDish: false);
     }
 
-    private void CompleteDishInternal(bool isManual, bool spawnRewardAtDish)
+    private void CompleteDishInternal(bool isManual, bool spawnRewardAtDish, float rewardTextLifetimeMultiplier = 1f)
     {
         if (currentDish == null || ScoreManager.Instance == null)
         {
@@ -257,7 +262,7 @@ public class DishClicker : MonoBehaviour
             return;
         }
 
-        rewardTextSpawner?.SpawnRewardText(reward);
+        rewardTextSpawner?.SpawnRewardText(reward, rewardTextLifetimeMultiplier);
     }
 
     private long CalculateManualDishesAwarded()

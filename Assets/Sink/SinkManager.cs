@@ -47,6 +47,31 @@ public class SinkManager : MonoBehaviour
         public List<string> requires = new List<string>();
     }
 
+    [Header("Power Washer - Base")]
+    [Min(0.01f)]
+    [Tooltip("Stage-units produced per second before nozzle, momentum and Turbo Jet bonuses.")]
+    public float powerWasherBaseStagesPerSecond = 2f;
+
+    [Header("Power Washer - Nozzles")]
+    [Min(1f)] [Tooltip("Total wash-rate multiplier; 1.20 means +20%.")]
+    public float pressureNozzleMultiplier = 1.20f;
+    [Min(1f)] [Tooltip("Replaces the Pressure Nozzle multiplier.")]
+    public float fireHoseMultiplier = 1.30f;
+    [Min(1f)] [Tooltip("Replaces the Fire Hose multiplier.")]
+    public float industrialPumpMultiplier = 1.40f;
+
+    [Header("Power Washer - Momentum")]
+    [Min(0f)] [Tooltip("Seconds of holding before momentum starts charging from empty.")]
+    public float powerWasherMomentumWarmupSeconds = 3f;
+    [Min(0f)] [Tooltip("Bonus gained each second; 0.06 means +6 percentage points per second.")]
+    public float reinforcedHoseGainPerSecond = 0.06f;
+    [Min(0f)] [Tooltip("Maximum additional wash-rate bonus; 0.30 means +30%.")]
+    public float reinforcedHoseMaxBonus = 0.30f;
+    [Min(0f)] public float kevlarLiningGainPerSecond = 0.08f;
+    [Min(0f)] public float kevlarLiningMaxBonus = 0.45f;
+    [Min(0f)] public float tanksBarrelGainPerSecond = 0.12f;
+    [Min(0f)] public float tanksBarrelMaxBonus = 0.60f;
+
     [Header("Nodes")]
     [Tooltip("Define your whole tree here. If empty at runtime, this script will seed defaults.")]
     public List<SinkNode> nodes = new List<SinkNode>();
@@ -321,13 +346,13 @@ public class SinkManager : MonoBehaviour
     // --------------------------
 
     // Power Washer
-    public float GetPowerWasherBaseStagesPerSecond() => 2f;
+    public float GetPowerWasherBaseStagesPerSecond() => Mathf.Max(0.01f, powerWasherBaseStagesPerSecond);
 
     public float GetPowerWasherNozzleMultiplier()
     {
-        if (IsPurchased("pw_rate3")) return 1.25f;
-        if (IsPurchased("pw_rate2")) return 1.20f;
-        if (IsPurchased("pw_rate1")) return 1.15f;
+        if (IsPurchased("pw_rate3")) return Mathf.Max(1f, industrialPumpMultiplier);
+        if (IsPurchased("pw_rate2")) return Mathf.Max(1f, fireHoseMultiplier);
+        if (IsPurchased("pw_rate1")) return Mathf.Max(1f, pressureNozzleMultiplier);
         return 1f;
     }
 
@@ -335,24 +360,24 @@ public class SinkManager : MonoBehaviour
     public bool HasPowerWasherMomentum() => HasAny("pw_momentum1", "pw_momentum2", "pw_momentum3");
     public void GetPowerWasherMomentumSettings(out float startAfterSeconds, out float perSecondBonus, out float maxBonus)
     {
-        startAfterSeconds = 3f;
+        startAfterSeconds = Mathf.Max(0f, powerWasherMomentumWarmupSeconds);
 
         if (IsPurchased("pw_momentum3"))
         {
-            perSecondBonus = 0.10f;
-            maxBonus = 0.50f;
+            perSecondBonus = Mathf.Max(0f, tanksBarrelGainPerSecond);
+            maxBonus = Mathf.Max(0f, tanksBarrelMaxBonus);
             return;
         }
         if (IsPurchased("pw_momentum2"))
         {
-            perSecondBonus = 0.07f;
-            maxBonus = 0.40f;
+            perSecondBonus = Mathf.Max(0f, kevlarLiningGainPerSecond);
+            maxBonus = Mathf.Max(0f, kevlarLiningMaxBonus);
             return;
         }
         if (IsPurchased("pw_momentum1"))
         {
-            perSecondBonus = 0.05f;
-            maxBonus = 0.25f;
+            perSecondBonus = Mathf.Max(0f, reinforcedHoseGainPerSecond);
+            maxBonus = Mathf.Max(0f, reinforcedHoseMaxBonus);
             return;
         }
 

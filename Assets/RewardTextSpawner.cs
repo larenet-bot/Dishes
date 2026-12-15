@@ -24,6 +24,11 @@ public class RewardTextSpawner : MonoBehaviour
     /// </summary>
     public void SpawnRewardText(float rewardAmount)
     {
+        SpawnRewardText(rewardAmount, 1f);
+    }
+
+    public void SpawnRewardText(float rewardAmount, float lifetimeMultiplier)
+    {
         if (rewardTextPrefab == null || Camera.main == null || rewardAmount <= 0f)
         {
             return;
@@ -37,7 +42,7 @@ public class RewardTextSpawner : MonoBehaviour
         worldPosition.z = rewardTextPlaneZ;
         worldPosition += rewardTextOffset;
 
-        SpawnFloatingText(worldPosition, "+ " + BigNumberFormatter.FormatMoney((double)rewardAmount));
+        SpawnFloatingText(worldPosition, "+ " + BigNumberFormatter.FormatMoney((double)rewardAmount), lifetimeMultiplier);
     }
 
     /// <summary>
@@ -77,13 +82,17 @@ public class RewardTextSpawner : MonoBehaviour
         SpawnFloatingText(dishWorld, awardTitle);
     }
 
-    private void SpawnFloatingText(Vector3 worldPosition, string message)
+    private void SpawnFloatingText(Vector3 worldPosition, string message, float lifetimeMultiplier = 1f)
     {
         GameObject instance = Instantiate(rewardTextPrefab, worldPosition, Quaternion.identity);
         BubbleRewardText floatingText = instance.GetComponent<BubbleRewardText>();
 
         if (floatingText != null)
         {
+            // Change only this spawned instance, never the shared prefab.
+            if (lifetimeMultiplier < 1f)
+                floatingText.lifetime *= Mathf.Clamp(lifetimeMultiplier, 0.05f, 1f);
+
             floatingText.Initialize(message);
         }
     }

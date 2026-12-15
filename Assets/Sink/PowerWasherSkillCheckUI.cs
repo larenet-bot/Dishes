@@ -15,6 +15,8 @@ public class PowerWasherSkillCheckUI : MonoBehaviour
     [Tooltip("A RectTransform representing the success window.")]
     public RectTransform successZone;
     public TMP_Text promptText;
+    [Tooltip("Optional separate countdown text under the skill-check root (seconds to two decimal places).")]
+    public TMP_Text timerText;
 
     [Header("Tuning")]
     [Tooltip("How long the player has to respond.")]
@@ -67,6 +69,8 @@ public class PowerWasherSkillCheckUI : MonoBehaviour
         if (promptText != null)
             promptText.text = $"Turbo Jet Skill Check  (Press {inputKey})";
 
+        UpdateTimerText();
+
         // Activate the root before measuring RectTransforms so bar.rect.width is valid on first use.
         if (root != null)
             root.SetActive(true);
@@ -98,6 +102,7 @@ public class PowerWasherSkillCheckUI : MonoBehaviour
         if (!isActive) return;
 
         timer += Time.deltaTime;
+        UpdateTimerText();
         if (timer >= durationSeconds)
         {
             Resolve(false);
@@ -124,6 +129,14 @@ public class PowerWasherSkillCheckUI : MonoBehaviour
             bool success = (needle01 >= winStart01 && needle01 <= winEnd01);
             Resolve(success);
         }
+    }
+
+    private void UpdateTimerText()
+    {
+        if (timerText == null) return;
+
+        float remaining = Mathf.Max(0f, durationSeconds - timer);
+        timerText.text = remaining.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     private void Resolve(bool success)
