@@ -51,13 +51,27 @@ public class PowerWasherController : MonoBehaviour
     [Tooltip("Lifetime multiplier for dish rewards earned by the power washer at full momentum. 1 keeps the normal lifetime; 0.35 uses 35%. Upward speed is unchanged.")]
     public float fullMomentumRewardTextLifetimeMultiplier = 0.35f;
 
+    [Header("Wash SFX Volume")]
+    [Range(0f, 1f)]
+    [Tooltip("Relative wash SFX volume at full momentum before the first successful skill check, including when skill checks are disabled.")]
+    public float fullMomentumSfxVolumeMultiplier = 0.95f;
+    [Range(0f, 1f)]
+    [Tooltip("Relative volume of wash-tick and dish-completion sounds after the first successful skill check.")]
+    public float firstSkillCheckSfxVolumeMultiplier = 0.90f;
+    [Range(0f, 1f)]
+    [Tooltip("Relative wash SFX volume at two consecutive successful skill checks (Overdrive).")]
+    public float secondSkillCheckSfxVolumeMultiplier = 0.80f;
+    [Range(0f, 1f)]
+    [Tooltip("Relative wash SFX volume at three consecutive successful skill checks (Overdrive).")]
+    public float thirdSkillCheckSfxVolumeMultiplier = 0.70f;
+
     [Header("Turbo Jet Timing")]
     [Min(0.1f)] public float firstSkillCheckMinSeconds = 10f;
     [Min(0.1f)] public float firstSkillCheckMaxSeconds = 15f;
     [Min(0.1f)] public float repeatSkillCheckMinSeconds = 4f;
     [Min(0.1f)] public float repeatSkillCheckMaxSeconds = 8f;
     [Min(1f)]
-    [Tooltip("Extra wash-rate factor after the first successful check. 1 keeps the normal maximum; 2 preserves the old double-speed bonus as a sustained reward.")]
+    [Tooltip("Wash-rate factor per successful Turbo Jet stack. Without Overdrive, only one stack applies. With Overdrive, successive stacks multiply together.")]
     public float turboJetRateMultiplier = 1f;
     [Tooltip("Optional checkbox. Checked means skill checks are enabled.")]
     [FormerlySerializedAs("disableSkillChecksToggle")]
@@ -65,14 +79,20 @@ public class PowerWasherController : MonoBehaviour
     [Tooltip("Initial setting and fallback if no checkbox is assigned.")]
     public bool enableSkillChecks = true;
 
+    [Header("Turbo Jet Streak / Overdrive")]
+    [Range(1, 3)]
+    [Tooltip("Maximum consecutive multiplier stacks with Overdrive purchased. Without Overdrive, the maximum is one.")]
+    public int maximumTurboJetStreakLevel = 3;
+    [Tooltip("Optional UI particle effects. Automatically found on this GameObject if unassigned.")]
+    public PowerWasherMomentumEffects momentumEffects;
+
     private float warmupSeconds;
     private float momentumBonus;
     private float holdStageUnits;
     private float nextSkillCheckRemaining = -1f;
     private float activeSkillCheckElapsed;
     private bool isTurboJetSkillCheckActive;
-    private bool turboJetMode;
-    private bool turboJetStreakEstablished;
+    private int turboJetSuccessfulChecks;
 
     public void Initialize(DishClicker owner)
     {
@@ -85,6 +105,8 @@ public class PowerWasherController : MonoBehaviour
     {
         if (dishClicker == null)
             dishClicker = GetComponent<DishClicker>();
+        if (momentumEffects == null)
+            momentumEffects = GetComponent<PowerWasherMomentumEffects>();
         if (momentumFill != null)
             momentumFill.raycastTarget = false;
         if (momentumMultiplierText != null)
@@ -203,10 +225,11 @@ public class PowerWasherController : MonoBehaviour
                 int whole = Mathf.FloorToInt(holdStageUnits);
                 holdStageUnits -= whole;
                 // Read the current charge after Turbo Jet processing, which can reset momentum.
-                float rewardTextLifetimeMultiplier = hasMomentum && maxBonus > 0f && momentumBonus >= maxBonus
+                bool atFullMomentum = hasMomentum && maxBonus > 0f && momentumBonus >= maxBonus;
+                float rewardTextLifetimeMultiplier = atFullMomentum
                     ? Mathf.Clamp(fullMomentumRewardTextLifetimeMultiplier, 0.05f, 1f)
                     : 1f;
-                dishClicker.ApplyStageUnitsFromPowerWasher(whole, rewardTextLifetimeMultiplier);
+                dishClicker.ApplyStageUnitsFromPowerWasher(whole, rewardTextLifetimeMultiplier, GetWashSfxVolumeMultiplier(atFullMomentum));
             }
         }
         else
@@ -264,7 +287,6 @@ public class PowerWasherController : MonoBehaviour
     private void TryBeginTurboJetSkillCheck()
     {
         isTurboJetSkillCheckActive = true;
-        turboJetMode = true;
         activeSkillCheckElapsed = 0f;
         nextSkillCheckRemaining = -1f;
         try
@@ -295,7 +317,7 @@ public class PowerWasherController : MonoBehaviour
 
         if (success)
         {
-            turboJetStreakEstablished = true;
+            turboJetSuccessfulChecks = Mathf.Min(turboJetSuccessfulChecks + 1, GetTurboJetStreakLimit());
             nextSkillCheckRemaining = SampleInterval(repeatSkillCheckMinSeconds, repeatSkillCheckMaxSeconds);
         }
         else
@@ -316,12 +338,32 @@ public class PowerWasherController : MonoBehaviour
         }
     }
 
+    private int GetTurboJetStreakLimit()
+    {
+        bool hasOverdrive = sinkManager != null &&
+            sinkManager.IsPurchased(SinkManager.PowerWasherOverdriveNodeId);
+        return hasOverdrive ? Mathf.Clamp(maximumTurboJetStreakLevel, 1, 3) : 1;
+    }
+
+    private int GetTurboJetStreakLevel()
+    {
+        return enableSkillChecks ? Mathf.Clamp(turboJetSuccessfulChecks, 0, GetTurboJetStreakLimit()) : 0;
+    }
+
+    private float GetWashSfxVolumeMultiplier(bool atFullMomentum)
+    {
+        switch (GetTurboJetStreakLevel())
+        {
+            case 3: return Mathf.Clamp01(thirdSkillCheckSfxVolumeMultiplier);
+            case 2: return Mathf.Clamp01(secondSkillCheckSfxVolumeMultiplier);
+            case 1: return Mathf.Clamp01(firstSkillCheckSfxVolumeMultiplier);
+            default: return atFullMomentum ? Mathf.Clamp01(fullMomentumSfxVolumeMultiplier) : 1f;
+        }
+    }
+
     private float GetMomentumMultiplier()
     {
-        float multiplier = 1f + momentumBonus;
-        if (turboJetStreakEstablished && enableSkillChecks)
-            multiplier *= Mathf.Max(1f, turboJetRateMultiplier);
-        return multiplier;
+        return (1f + momentumBonus) * Mathf.Pow(Mathf.Max(1f, turboJetRateMultiplier), GetTurboJetStreakLevel());
     }
 
     private float GetPowerWasherStagesPerSecond()
@@ -335,8 +377,7 @@ public class PowerWasherController : MonoBehaviour
     {
         bool hadActiveCheck = isTurboJetSkillCheckActive;
         isTurboJetSkillCheckActive = false;
-        turboJetMode = false;
-        turboJetStreakEstablished = false;
+        turboJetSuccessfulChecks = 0;
         activeSkillCheckElapsed = 0f;
         nextSkillCheckRemaining = -1f;
         if (hadActiveCheck && powerWasherSkillCheckUI != null)
@@ -364,7 +405,10 @@ public class PowerWasherController : MonoBehaviour
             SetVisible(enableSkillChecksToggle.gameObject, showMomentum && showTechniqueToggle);
 
         float fill = maxBonus > 0f ? Mathf.Clamp01(momentumBonus / maxBonus) : 0f;
-        Color color = turboJetMode ? turboJetColor : Color.Lerp(emptyMomentumColor, fullMomentumColor, fill);
+        int streakLevel = showMomentum && showTechniqueToggle ? GetTurboJetStreakLevel() : 0;
+        Color color = streakLevel > 0 ? turboJetColor : Color.Lerp(emptyMomentumColor, fullMomentumColor, fill);
+        if (momentumEffects != null)
+            momentumEffects.SetStreakLevel(streakLevel, momentumFill);
         if (momentumFill != null)
         {
             momentumFill.fillAmount = fill;

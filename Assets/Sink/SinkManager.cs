@@ -6,6 +6,7 @@ using UnityEngine;
 public class SinkManager : MonoBehaviour
 {
     public static SinkManager Instance { get; private set; }
+    public const string PowerWasherOverdriveNodeId = "pw_technique2";
 
     public enum SinkType
     {
@@ -121,6 +122,7 @@ public class SinkManager : MonoBehaviour
         EnsureWashBasinSoakPopupNode();
         EnsureDishwasherThirdRackVisible();
         EnsurePowerWasherTechniquePrerequisite();
+        EnsurePowerWasherOverdriveNode();
         BuildLookup();
     }
 
@@ -173,6 +175,58 @@ public class SinkManager : MonoBehaviour
                 node.requires = new List<string>();
             if (!node.requires.Contains("pw_momentum1"))
                 node.requires.Add("pw_momentum1");
+        }
+    }
+
+    // Add the new node to existing serialized trees before save restoration.
+    // An Inspector-authored node with this ID is never replaced.
+    private bool EnsurePowerWasherOverdriveNode()
+    {
+        if (nodes == null || nodes.Any(n => n != null && n.id == PowerWasherOverdriveNodeId))
+            return false;
+
+        SinkNode predecessor = nodes.Find(n => n != null && n.id == "pw_technique" &&
+            n.branch == SinkType.PowerWasher);
+        if (predecessor == null)
+            return false;
+
+        nodes.Add(new SinkNode
+        {
+            id = PowerWasherOverdriveNodeId,
+            branch = SinkType.PowerWasher,
+            tier = predecessor.tier + 1,
+            pathIndex = predecessor.pathIndex > 0 ? predecessor.pathIndex : 3,
+            displayName = "TECHNIQUE: Overdrive",
+            description = "Consecutive successful Turbo Jet skill checks stack the wash-rate multiplier up to three times. Keep succeeding to maintain the boost.",
+            loreDescription = "",
+            cost = 100000f,
+            isTechnique = true,
+            requires = new List<string> { predecessor.id }
+        });
+        return true;
+    }
+
+    // Persist the automatically supplied node in the scene so its price, icon and
+    // text can be edited outside Play mode. Runtime fallback also supports old scenes.
+    [ContextMenu("Add Power Washer Overdrive Node")]
+    private void AddPowerWasherOverdriveNodeInInspector()
+    {
+        if (Application.isPlaying)
+        {
+            Debug.LogWarning("Add Overdrive outside Play mode to save the node in the scene.", this);
+            return;
+        }
+#if UNITY_EDITOR
+        UnityEditor.Undo.RecordObject(this, "Add Power Washer Overdrive Node");
+#endif
+        if (EnsurePowerWasherOverdriveNode())
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+            UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(this);
+            if (gameObject.scene.IsValid())
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+#endif
         }
     }
 

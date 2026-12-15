@@ -173,6 +173,11 @@ public class DishClicker : MonoBehaviour
 
     public void ApplyStageUnitsFromPowerWasher(int stageUnits, float rewardTextLifetimeMultiplier)
     {
+        ApplyStageUnitsFromPowerWasher(stageUnits, rewardTextLifetimeMultiplier, 1f);
+    }
+
+    public void ApplyStageUnitsFromPowerWasher(int stageUnits, float rewardTextLifetimeMultiplier, float washSfxVolumeMultiplier)
+    {
         if (currentDish == null || stageUnits <= 0)
             return;
 
@@ -181,7 +186,7 @@ public class DishClicker : MonoBehaviour
         while (stageUnits > 0 && currentDish != null)
         {
             stageUnits--;
-            AdvanceDishProgress(stagesPerClick, burstBubbles: true, isManualCompletion: true, spawnRewardAtDish: false, rewardTextLifetimeMultiplier: rewardTextLifetimeMultiplier);
+            AdvanceDishProgress(stagesPerClick, burstBubbles: true, isManualCompletion: true, spawnRewardAtDish: false, rewardTextLifetimeMultiplier: rewardTextLifetimeMultiplier, washSfxVolumeMultiplier: washSfxVolumeMultiplier);
         }
     }
 
@@ -189,7 +194,7 @@ public class DishClicker : MonoBehaviour
 
     #region Dish Completion and Reward Calculation
 
-    private void AdvanceDishProgress(int stagesToAdd, bool burstBubbles, bool isManualCompletion, bool spawnRewardAtDish, float rewardTextLifetimeMultiplier = 1f)
+    private void AdvanceDishProgress(int stagesToAdd, bool burstBubbles, bool isManualCompletion, bool spawnRewardAtDish, float rewardTextLifetimeMultiplier = 1f, float washSfxVolumeMultiplier = 1f)
     {
         if (currentDish == null)
         {
@@ -206,7 +211,7 @@ public class DishClicker : MonoBehaviour
         if (finalStageIndex <= 0)
         {
             dishVisual?.SetStage(0);
-            CompleteDishInternal(isManualCompletion, spawnRewardAtDish, rewardTextLifetimeMultiplier);
+            CompleteDishInternal(isManualCompletion, spawnRewardAtDish, rewardTextLifetimeMultiplier, washSfxVolumeMultiplier);
             return;
         }
 
@@ -215,12 +220,12 @@ public class DishClicker : MonoBehaviour
 
         if (burstBubbles)
         {
-            audioEffects?.BurstBubblesAtMouse();
+            audioEffects?.BurstBubblesAtMouse(washSfxVolumeMultiplier);
         }
 
         if (currentClicks >= finalStageIndex)
         {
-            CompleteDishInternal(isManualCompletion, spawnRewardAtDish, rewardTextLifetimeMultiplier);
+            CompleteDishInternal(isManualCompletion, spawnRewardAtDish, rewardTextLifetimeMultiplier, washSfxVolumeMultiplier);
         }
     }
 
@@ -229,7 +234,7 @@ public class DishClicker : MonoBehaviour
         CompleteDishInternal(isManual: true, spawnRewardAtDish: false);
     }
 
-    private void CompleteDishInternal(bool isManual, bool spawnRewardAtDish, float rewardTextLifetimeMultiplier = 1f)
+    private void CompleteDishInternal(bool isManual, bool spawnRewardAtDish, float rewardTextLifetimeMultiplier = 1f, float washSfxVolumeMultiplier = 1f)
     {
         if (currentDish == null || ScoreManager.Instance == null)
         {
@@ -254,7 +259,7 @@ public class DishClicker : MonoBehaviour
             washBasinSoakTechnique.OnManualWashCompleted(dishesAwarded);
         }
 
-        audioEffects?.PlayRandomSqueak();
+        audioEffects?.PlayRandomSqueak(washSfxVolumeMultiplier);
 
         if (spawnRewardAtDish && rewardTextSpawner != null && TryGetDishWorldPosition(out Vector3 dishWorld))
         {

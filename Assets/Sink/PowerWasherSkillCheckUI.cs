@@ -67,7 +67,7 @@ public class PowerWasherSkillCheckUI : MonoBehaviour
         dir = 1f;
 
         if (promptText != null)
-            promptText.text = $"Turbo Jet Skill Check  (Press {inputKey})";
+            promptText.text = inputKey.ToString(); ;
 
         UpdateTimerText();
 

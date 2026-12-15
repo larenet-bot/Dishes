@@ -31,6 +31,11 @@ public class AudioEffects : MonoBehaviour
     /// </summary>
     public void BurstBubblesAtMouse()
     {
+        BurstBubblesAtMouse(1f);
+    }
+
+    public void BurstBubblesAtMouse(float volumeMultiplier)
+    {
         if (sudsOnClick == null || Camera.main == null)
         {
             return;
@@ -39,13 +44,18 @@ public class AudioEffects : MonoBehaviour
         Vector3 mousePosition = Input.mousePosition;
         mousePosition.z = Camera.main.nearClipPlane;
         Vector3 worldPosition = Camera.main.ScreenToWorldPoint(mousePosition);
-        sudsOnClick.BurstBubbles(worldPosition);
+        sudsOnClick.BurstBubbles(worldPosition, volumeMultiplier);
     }
 
     /// <summary>
     /// Plays a completion squeak clip, avoiding immediate repetition when possible.
     /// </summary>
     public void PlayRandomSqueak()
+    {
+        PlayRandomSqueak(1f);
+    }
+
+    public void PlayRandomSqueak(float volumeMultiplier)
     {
         if (audioSource == null || squeakClips == null || squeakClips.Length == 0)
         {
@@ -60,6 +70,6 @@ public class AudioEffects : MonoBehaviour
         while (index == lastSqueakIndex && squeakClips.Length > 3);
 
         lastSqueakIndex = index;
-        audioSource.PlayOneShot(squeakClips[index]);
+        audioSource.PlayOneShot(squeakClips[index], Mathf.Clamp01(volumeMultiplier));
     }
 }

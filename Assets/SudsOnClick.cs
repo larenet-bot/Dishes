@@ -22,10 +22,15 @@ public class SudsOnClick : MonoBehaviour
     // Call this method to burst bubbles at a specific world position
     public void BurstBubbles(Vector3 worldPos)
     {
+        BurstBubbles(worldPos, 1f);
+    }
+
+    public void BurstBubbles(Vector3 worldPos, float volumeMultiplier)
+    {
         // Play burst sound effect
         if (burstSound != null)
         {
-            audioSource.PlayOneShot(burstSound);
+            audioSource.PlayOneShot(burstSound, Mathf.Clamp01(volumeMultiplier));
         }
 
         for (int i = 0; i < bubbleCount; i++)

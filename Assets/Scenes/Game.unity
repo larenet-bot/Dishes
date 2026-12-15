@@ -27451,7 +27451,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &789076396
 RectTransform:
   m_ObjectHideFlags: 0
@@ -33688,10 +33688,10 @@ RectTransform:
   - {fileID: 347902619}
   m_Father: {fileID: 103748487}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 237.5, y: -82.305}
-  m_SizeDelta: {x: 475, y: 35.39}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1011977609
 MonoBehaviour:
@@ -41850,6 +41850,7 @@ GameObject:
   - component: {fileID: 1318212025}
   - component: {fileID: 1318212024}
   - component: {fileID: 1318212026}
+  - component: {fileID: 1318212027}
   m_Layer: 0
   m_Name: DishClicker
   m_TagString: Untagged
@@ -42063,6 +42064,10 @@ MonoBehaviour:
   turboJetColor: {r: 1, g: 0.18, b: 0.18, a: 1}
   momentumDecaySeconds: 10
   fullMomentumRewardTextLifetimeMultiplier: 0.35
+  fullMomentumSfxVolumeMultiplier: 0.9
+  firstSkillCheckSfxVolumeMultiplier: 0.8
+  secondSkillCheckSfxVolumeMultiplier: 0.7
+  thirdSkillCheckSfxVolumeMultiplier: 0.6
   firstSkillCheckMinSeconds: 10
   firstSkillCheckMaxSeconds: 15
   repeatSkillCheckMinSeconds: 4
@@ -42070,6 +42075,79 @@ MonoBehaviour:
   turboJetRateMultiplier: 1.5
   enableSkillChecksToggle: {fileID: 1363530535}
   enableSkillChecks: 1
+  maximumTurboJetStreakLevel: 3
+  momentumEffects: {fileID: 0}
+--- !u!114 &1318212027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1318212019}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11df5e16fd5b417aa7e35151d248618e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PowerWasherMomentumEffects
+  steamSprites:
+  - {fileID: 8663277885098919975, guid: 28ad67ff1386efd45a097f046c40587c, type: 3}
+  - {fileID: 5192498425547237263, guid: d491df4c33eb94a42b2f101984c71e8e, type: 3}
+  - {fileID: 5153216254288996459, guid: 7576fd54c80d63941a58cf25cc37459c, type: 3}
+  flameSprites:
+  - {fileID: -696391153146224007, guid: 80584839eaaddbd479e10c1db1c1ae16, type: 3}
+  - {fileID: -6667102956412402327, guid: faec0c613c944b2438e00cfbf2dede8d, type: 3}
+  - {fileID: -921096132796805024, guid: 21596ecff7aad424287f595fa6840f9e, type: 3}
+  emberSprites:
+  - {fileID: -6226900010406427004, guid: 13835b7a6563ead499165006ed68099b, type: 3}
+  emissionOffsetY: -4
+  sidePadding: 6
+  maximumParticles: 180
+  steam:
+    emissionPerSecond: 30
+    lifetime: {x: 0.8, y: 1.4}
+    startSize: {x: 18, y: 30}
+    riseSpeed: {x: 25, y: 40}
+    horizontalDrift: 10
+    wobbleSpeed: 5
+    wobbleStrength: 10
+    randomStartRotation: 30
+    rotationSpeed: 15
+    endSizeMultiplier: 1.8
+    startColor: {r: 1, g: 1, b: 1, a: 0}
+    middleColor: {r: 0.95, g: 0.97, b: 1, a: 0.34}
+    endColor: {r: 0.88, g: 0.9, b: 0.93, a: 0}
+    colorMidpoint: 0.2
+  flame:
+    emissionPerSecond: 110
+    lifetime: {x: 0.3, y: 0.6}
+    startSize: {x: 24, y: 44}
+    riseSpeed: {x: 30, y: 65}
+    horizontalDrift: 14
+    wobbleSpeed: 12
+    wobbleStrength: 8
+    randomStartRotation: 12
+    rotationSpeed: 18
+    endSizeMultiplier: 0.28
+    startColor: {r: 1, g: 0.88, b: 0.45, a: 1}
+    middleColor: {r: 1, g: 0.48, b: 0.1, a: 1}
+    endColor: {r: 0.91, g: 0.14, b: 0.06, a: 0}
+    colorMidpoint: 0.45
+  ember:
+    emissionPerSecond: 10
+    lifetime: {x: 0.45, y: 0.85}
+    startSize: {x: 5, y: 10}
+    riseSpeed: {x: 55, y: 90}
+    horizontalDrift: 24
+    wobbleSpeed: 8
+    wobbleStrength: 10
+    randomStartRotation: 25
+    rotationSpeed: 35
+    endSizeMultiplier: 0.45
+    startColor: {r: 1, g: 0.95, b: 0.64, a: 1}
+    middleColor: {r: 1, g: 0.65, b: 0.2, a: 0.9}
+    endColor: {r: 1, g: 0.32, b: 0.1, a: 0}
+    colorMidpoint: 0.45
+  preview: 0
 --- !u!1 &1321874600
 GameObject:
   m_ObjectHideFlags: 0
@@ -45814,6 +45892,21 @@ MonoBehaviour:
     unlocksSinkType: 0
     requires:
     - pw_momentum2
+  - id: pw_technique2
+    branch: 1
+    tier: 3
+    pathIndex: 3
+    displayName: 'TECHNIQUE: Overdrive'
+    description: Consecutive successful Turbo Jet skill checks stack the wash-rate
+      multiplier up to three times. Keep succeeding to maintain the boost.
+    loreDescription: 
+    upgradeIcon: {fileID: 0}
+    cost: 1000000
+    isTechnique: 1
+    hiddenFromMenu: 0
+    unlocksSinkType: 0
+    requires:
+    - pw_technique
   - id: wb_unlock
     branch: 2
     tier: 1
@@ -61689,10 +61782,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 103748487}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 237.5, y: -32.305}
-  m_SizeDelta: {x: 475, y: 64.61}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1934396564
 CanvasRenderer:
